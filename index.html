@@ -322,20 +322,20 @@
             
             <div class="card">
                 <h3>Conversor Rápido</h3>
-                <div class="conv-row"><span class="conv-label">DEC</span><input type="text" id="in-dec" oninput="convertBase('dec')" placeholder="Decimal (0-9)"></div>
-                <div class="conv-row"><span class="conv-label">BIN</span><input type="text" id="in-bin" oninput="convertBase('bin')" placeholder="Binário (0-1)"></div>
-                <div class="conv-row"><span class="conv-label">OCT</span><input type="text" id="in-oct" oninput="convertBase('oct')" placeholder="Octal (0-7)"></div>
-                <div class="conv-row"><span class="conv-label">HEX</span><input type="text" id="in-hex" oninput="convertBase('hex')" placeholder="Hexa (0-F)"></div>
+                <div class="conv-row"><span class="conv-label">DEC</span><input type="text" id="in-dec" class="calc-screen calc-screen-small" oninput="convertBase('dec')" placeholder="Decimal (0-9)"></div>
+                <div class="conv-row"><span class="conv-label">BIN</span><input type="text" id="in-bin" class="calc-screen calc-screen-small" oninput="convertBase('bin')" placeholder="Binário (0-1)"></div>
+                <div class="conv-row"><span class="conv-label">OCT</span><input type="text" id="in-oct" class="calc-screen calc-screen-small" oninput="convertBase('oct')" placeholder="Octal (0-7)"></div>
+                <div class="conv-row"><span class="conv-label">HEX</span><input type="text" id="in-hex" class="calc-screen calc-screen-small" oninput="convertBase('hex')" placeholder="Hexa (0-F)"></div>
                 <button class="btn btn-outline" onclick="clearConv()">Limpar Campos</button>
             </div>
 
-            <div class="card">
+            <div class="card calculator-device">
                 <h3>Cálculos</h3>
 
                 <div class="calc-config-row">
                     <div>
                         <label style="margin-bottom:4px;">Largura de Bits</label>
-                        <select id="calc-bitwidth" style="margin:0;">
+                        <select id="calc-bitwidth" class="calc-mode-pill" style="margin:0;">
                             <option value="4">4 bits</option>
                             <option value="8" selected>8 bits</option>
                             <option value="16">16 bits</option>
@@ -344,7 +344,7 @@
                     </div>
                     <div>
                         <label style="margin-bottom:4px;">Modo</label>
-                        <select id="calc-mode" style="margin:0;">
+                        <select id="calc-mode" class="calc-mode-pill" style="margin:0;">
                             <option value="unsigned" selected>Sem sinal</option>
                             <option value="twos">Complemento de 2</option>
                         </select>
@@ -352,14 +352,14 @@
                 </div>
 
                 <div class="calc-input-group">
-                    <input type="text" id="calc-a" placeholder="Valor A" oninput="filterCalc(this, 'base-a')">
-                    <select id="base-a" onchange="filterCalc(document.getElementById('calc-a'), 'base-a')" style="width:90px; margin:0;">
+                    <input type="text" id="calc-a" class="calc-screen" placeholder="Valor A" oninput="filterCalc(this, 'base-a')">
+                    <select id="base-a" class="calc-base-pill" onchange="filterCalc(document.getElementById('calc-a'), 'base-a')" style="margin:0;">
                         <option value="2">BIN</option><option value="10" selected>DEC</option><option value="8">OCT</option><option value="16">HEX</option>
                     </select>
                 </div>
                 
-                <div style="display:flex; justify-content:center; margin-bottom:12px; gap:8px;">
-                    <select id="calc-op" onchange="onCalcOpChange()" style="width:110px; text-align:center; font-weight:bold; font-size:1.1rem; margin:0;">
+                <div class="calc-op-row">
+                    <select id="calc-op" class="calc-op-btn" onchange="onCalcOpChange()">
                         <option value="+">+</option><option value="-">-</option><option value="*">×</option><option value="/">÷</option>
                         <option value="AND">AND</option><option value="OR">OR</option><option value="XOR">XOR</option><option value="NOT">NOT</option>
                         <option value="SHL">SHL (&lt;&lt;)</option><option value="SHR">SHR (&gt;&gt;)</option>
@@ -367,15 +367,15 @@
                 </div>
 
                 <div class="calc-input-group" id="calc-b-group">
-                    <input type="text" id="calc-b" placeholder="Valor B" oninput="filterCalc(this, 'base-b')">
-                    <select id="base-b" onchange="filterCalc(document.getElementById('calc-b'), 'base-b')" style="width:90px; margin:0;">
+                    <input type="text" id="calc-b" class="calc-screen" placeholder="Valor B" oninput="filterCalc(this, 'base-b')">
+                    <select id="base-b" class="calc-base-pill" onchange="filterCalc(document.getElementById('calc-b'), 'base-b')" style="margin:0;">
                         <option value="2" selected>BIN</option><option value="10">DEC</option><option value="8">OCT</option><option value="16">HEX</option>
                     </select>
                 </div>
                 
-                <button class="btn btn-success" onclick="calcUniversal()">Calcular</button>
+                <button class="btn btn-success calc-equals-btn" onclick="calcUniversal()">=  Calcular</button>
                 
-                <div id="calc-results" style="margin-top:20px; display:none; background:var(--bg); padding:15px; border-radius:12px; border:1px solid var(--border);">
+                <div id="calc-results" class="calc-results-screen" style="display:none;">
                     <div class="res-row"><span>Decimal:</span><span id="res-dec"></span></div>
                     <div class="res-row"><span>Binário:</span><span id="res-bin"></span></div>
                     <div class="res-row"><span>Octal:</span><span id="res-oct"></span></div>

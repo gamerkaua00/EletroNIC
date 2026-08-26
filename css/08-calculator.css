@@ -1,19 +1,164 @@
-/* --- CALCULADORA --- */
-.conv-row { display: flex; align-items: center; margin-bottom: 12px; gap: 12px; }
-.conv-label { width: 40px; font-weight: bold; color: var(--accent); font-size: 0.9rem; text-align: right; }
-.calc-input-group { display: flex; gap: 8px; margin-bottom: 12px; }
-.res-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
-.res-row span:last-child { font-family: 'Courier New', monospace; color: var(--success); font-weight: bold; }
+/* --- CALCULADORA: APARÊNCIA DE DISPOSITIVO FÍSICO --- */
 
-/* Largura de bits + modo (sem sinal / complemento de 2) */
+.calculator-device {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--surface-light) 0%, var(--surface) 14%, var(--surface) 100%);
+}
+/* Faixa colorida no topo, tipo "marca" de uma calculadora de verdade */
+.calculator-device::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+}
+.calculator-device h3 {
+    text-align: center;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    margin-top: 4px;
+}
+
+/* --- "Pílulas" de configuração (largura de bits / modo) --- */
 .calc-config-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin-bottom: 4px;
+    margin-bottom: 16px;
 }
 .calc-config-row label {
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    text-align: center;
 }
+.calc-mode-pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 9px 10px;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* --- "Visor" LCD dos campos de entrada --- */
+.calc-input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: stretch;
+}
+.calc-screen {
+    flex: 1;
+    background: var(--table-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-align: right;
+    color: var(--neon-green);
+    text-shadow: 0 0 8px rgba(0, 255, 157, 0.45);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+    letter-spacing: 1px;
+    margin-bottom: 0;
+    min-width: 0; /* evita que o flex item estoure a largura do card */
+}
+.calc-screen::placeholder {
+    color: #3a4552;
+    text-shadow: none;
+    font-weight: normal;
+    letter-spacing: normal;
+}
+.calc-screen:focus {
+    border-color: var(--neon-green);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6), 0 0 0 2px rgba(0, 255, 157, 0.2);
+}
+/* Versão compacta usada no Conversor Rápido (4 campos empilhados) */
+.calc-screen-small {
+    padding: 11px 12px;
+    font-size: 1.05rem;
+}
+
+.calc-base-pill {
+    width: 84px;
+    flex-shrink: 0;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 0 6px;
+    margin-bottom: 0;
+}
+
+/* --- Botão de operador, estilo "tecla física grande" --- */
+.calc-op-row {
+    display: flex;
+    justify-content: center;
+    margin: 6px 0 16px;
+}
+.calc-op-btn {
+    width: auto;
+    min-width: 140px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: white;
+    background: var(--primary-gradient);
+    border: none;
+    border-radius: 50px;
+    padding: 11px 26px;
+    box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    margin: 0;
+}
+
+.calc-equals-btn {
+    font-size: 1.05rem;
+    letter-spacing: 1.5px;
+}
+
+/* --- "Visor" de resultados (segundo painel LCD, com varias linhas) --- */
+.calc-results-screen {
+    margin-top: 20px;
+    background: var(--table-bg);
+    padding: 6px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+}
+.calc-results-screen .res-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.95rem;
+}
+.calc-results-screen .res-row:last-child { border-bottom: none; }
+.calc-results-screen .res-row span:first-child {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.calc-results-screen .res-row span:last-child {
+    font-family: 'Courier New', monospace;
+    color: var(--neon-green);
+    text-shadow: 0 0 6px rgba(0, 255, 157, 0.4);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+/* --- Conversor Rápido: rótulo de base ao lado de cada visor pequeno --- */
+.conv-row { display: flex; align-items: center; margin-bottom: 12px; gap: 12px; }
+.conv-label { width: 40px; font-weight: bold; color: var(--accent); font-size: 0.9rem; text-align: right; }
