@@ -85,7 +85,7 @@ npm install
 npm run build:win
 ```
 
-Versão atual: **1.0.0** (`versionCode 10000`), pacote `com.kmz.eletronic`.
+Versão atual: **1.0.1** (`versionCode` base 10001; nas releases, `10000 + número da execução do Actions`, sempre crescente), pacote `com.kmz.eletronic`.
 Dependências de runtime (jsPDF, EmailJS) ficam empacotadas em `vendor/`;
 o envio de suporte é a única função que precisa de internet.
 

@@ -1,6 +1,6 @@
 {
   "name": "eletronic-windows",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "EletroNIC para Windows (Electron)",
   "main": "main.cjs",
@@ -26,7 +26,9 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "EletroNIC-windows-x64.exe"
