@@ -100,6 +100,13 @@ exigiria Mac/Xcode e conta Apple Developer paga, então não é promessa atual.
 A alternativa realista é uma versão web/PWA responsiva instalável pelo
 Safari, reaproveitando o mesmo código, com limitações de exportação/offline.
 
+
+Distribuição futura cogitada: site KMZ linkando releases oficiais do GitHub
+(APK/EXE em `.zip`) e versão web/PWA leve para iPhone. O repositório público
+ajuda portfólio e prova de autoria, mas expõe o código mesmo com licença
+proprietária; tornar privado é uma decisão separada de Kauã. Doação por Pix
+aleatória ou plataforma de apoio ainda é só plano, sem chave exposta.
+
 ## Licença
 
 Este projeto é de código **proprietário** — veja [`LICENSE`](./LICENSE). O

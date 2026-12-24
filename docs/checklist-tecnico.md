@@ -61,3 +61,12 @@
 - Alternativa realista: PWA/site KMZ responsivo, instalável pelo Safari ("Adicionar à Tela de Início"), reaproveitando o mesmo HTML/CSS/JS do EletroNIC.
 - Limitações do PWA no iOS: exportação/compartilhamento de PDF e imagem variam por versão do Safari, suporte continua precisando de internet, offline depende de cache do navegador e não há presença na App Store.
 - Manter arquitetura compatível: evitar APIs exclusivas do Cordova sem fallback web, manter vendor local e layout responsivo.
+
+## Site KMZ, download, doação e proteção da ideia (ideias de Kauã, 24/12/2026)
+- Distribuição: GitHub Releases pode hospedar `.zip` com APK/EXE e notas de versão, e o site KMZ apenas linka para o release oficial. Vantagem: download rastreável e checksum; desvantagem: usuário comum pode estranhar o GitHub e APK fora da Play Store gera alertas do Android.
+- iPhone: página focada em iPhone deve oferecer a versão web/PWA leve e rápida como caminho principal, com aviso honesto de que testes em nuvem/emulador não substituem aparelho real e de que exportação/offline podem variar no Safari.
+- Repositório público: mesmo com licença proprietária, qualquer pessoa pode ver/copiar o código; a licença dá base legal, não impede cópia na prática. Ofuscação/minificação dificulta leitura, mas não é proteção real.
+- Público vs privado: público ajuda portfólio, confiança e prova de autoria pelo histórico de commits; privado protege o código-fonte, mas perde vitrine e exige distribuir só binários/site. Decisão é de Kauã; nome/marca KMZ/EletroNIC e histórico datado ajudam a provar origem, sem garantir exclusividade.
+- Doação Pix: chave aleatória evita expor CPF/telefone/e-mail, mas o nome do recebedor costuma aparecer na confirmação do banco; site aberto também facilita QR falso/cópia da página. Plataforma de apoio conhecida reduz desconfiança e organiza recibos, cobrando taxas e impondo termos.
+- Transparência: dizer para que serve o apoio, não prometer recompensa, manter canal oficial único e avisar para conferir nome/chave antes de doar. Guardar registros para imposto de renda conforme regras vigentes; valores e obrigações devem ser conferidos na época.
+- Nada disso está implementado: sem pagamento, sem chave Pix exposta, sem site/release novo sem autorização separada.
