@@ -1,0 +1,35 @@
+{
+  "name": "eletronic-windows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EletroNIC para Windows (Electron)",
+  "main": "main.cjs",
+  "author": "KMZ",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build:win": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.kmz.eletronic",
+    "productName": "EletroNIC",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "package.json",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "EletroNIC-windows-x64.exe"
+    }
+  }
+}
