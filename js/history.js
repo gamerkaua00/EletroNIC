@@ -56,7 +56,7 @@ function saveToHistory(type, expression) {
 }
 
 function deleteHistoryItem(id) {
-    const items = getHistoryItems().filter(item => item.id !== id);
+    const items = getHistoryItems().filter(item => String(item.id) !== String(id));
     saveHistoryItems(items);
     renderHistoryList();
 }
@@ -66,6 +66,18 @@ function clearHistory() {
     if (!confirm('Tem certeza que quer apagar todo o histórico? Essa ação não pode ser desfeita.')) return;
     saveHistoryItems([]);
     renderHistoryList();
+}
+
+// O histórico vem do localStorage e a expressão é texto livre do usuário:
+// tudo que entra no innerHTML passa por aqui, senão uma expressão salva com
+// "<img onerror=...>" executaria como HTML ao abrir a lista.
+function escapeHistoryHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function formatHistoryDate(isoString) {
@@ -88,23 +100,37 @@ function renderHistoryList() {
         return;
     }
 
-    container.innerHTML = items.map(item => `
+    container.innerHTML = items.map(item => {
+        // Tipo fora da lista conhecida não entra na classe/badge; id e
+        // expressão são escapados e os botões usam data-* + listener abaixo,
+        // sem interpolar nada dentro de onclick.
+        const safeType = HISTORY_TYPE_LABELS[item.type] ? item.type : 'table';
+        return `
         <div class="history-item">
             <div class="history-item-info">
-                <span class="history-item-badge history-badge-${item.type}">${HISTORY_TYPE_LABELS[item.type] || item.type}</span>
-                <div class="history-item-expr">${item.expression}</div>
-                <div class="history-item-date">${formatHistoryDate(item.timestamp)}</div>
+                <span class="history-item-badge history-badge-${safeType}">${escapeHistoryHtml(HISTORY_TYPE_LABELS[safeType])}</span>
+                <div class="history-item-expr">${escapeHistoryHtml(item.expression)}</div>
+                <div class="history-item-date">${escapeHistoryHtml(formatHistoryDate(item.timestamp))}</div>
             </div>
             <div class="history-item-actions">
-                <button class="btn-icon" title="Abrir" onclick="openHistoryItem('${item.id}')">↗</button>
-                <button class="btn-icon" title="Excluir" onclick="deleteHistoryItem('${item.id}')">🗑</button>
+                <button class="btn-icon" title="Abrir" data-history-action="open" data-history-id="${escapeHistoryHtml(item.id)}">↗</button>
+                <button class="btn-icon" title="Excluir" data-history-action="delete" data-history-id="${escapeHistoryHtml(item.id)}">🗑</button>
             </div>
         </div>
-    `).join('');
+    `;
+    }).join('');
+
+    container.querySelectorAll('[data-history-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-history-id');
+            if (btn.getAttribute('data-history-action') === 'open') openHistoryItem(id);
+            else deleteHistoryItem(id);
+        });
+    });
 }
 
 function openHistoryItem(id) {
-    const item = getHistoryItems().find(i => i.id === id);
+    const item = getHistoryItems().find(i => String(i.id) === String(id));
     if (!item) return;
 
     if (item.type === 'table') {

@@ -308,9 +308,40 @@ function saveAndOpenFileNative(blob, filename, mimeType) {
     });
 }
 
-async function deliverPDF(doc, filename, canvas) {
+// Download direto do Blob via <a download> + object URL. É o caminho certo no
+// Electron (o download cai na pasta Downloads/diálogo do sistema) e no
+// navegador, onde não há plugin nativo do Cordova nem, muitas vezes, Web
+// Share de arquivos. NÃO é usado dentro do Cordova: lá o WebView pode tratar
+// o clique como navegação, e o caminho nativo + imagem já funcionam.
+// Retorna true só se o clique de download foi disparado sem erro.
+function downloadBlobFile(blob, filename) {
     try {
-        const blob = doc.output('blob');
+        if (!blob || typeof document === 'undefined' || !document.createElement ||
+            typeof URL === 'undefined' || !URL.createObjectURL) {
+            return false;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        // Revogar depois de um tempo: revogar na hora pode cancelar o download
+        // em alguns navegadores/Electron antes de ele começar de fato.
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return true;
+    } catch (err) {
+        console.error('Download do PDF via Blob falhou:', err);
+        return false;
+    }
+}
+
+async function deliverPDF(doc, filename, canvas) {
+    let blob = null;
+    try {
+        blob = doc.output('blob');
 
         // 1) Tenta salvar o arquivo de verdade e abrir via Intent nativo do Android —
         // caminho mais confiável dentro de um app Cordova (não depende de APIs de
@@ -337,6 +368,14 @@ async function deliverPDF(doc, filename, canvas) {
                 if (err && err.name === 'AbortError') return; // usuário cancelou de propósito
                 console.error('Web Share falhou:', err);
             }
+        }
+
+        // 3) Download direto do Blob — caminho principal no Electron/web,
+        // antes de desistir do PDF e mostrar só a imagem. Fora do Cordova
+        // apenas (ver downloadBlobFile): no Android o fluxo nativo acima
+        // continua sendo o caminho, sem mudança de comportamento.
+        if (typeof cordova === 'undefined' && downloadBlobFile(blob, filename)) {
+            return;
         }
     } catch (err) {
         console.error('Falha ao gerar o PDF para compartilhamento:', err);
