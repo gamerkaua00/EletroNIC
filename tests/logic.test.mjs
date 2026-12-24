@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const sandbox = { console, window: { addEventListener() {} }, document: { getElementById: () => null, querySelectorAll: () => [] }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
-for (const f of ['js/simulator.js', 'js/calculator.js', 'js/truth-table.js', 'js/kmap.js', 'js/history.js']) {
+for (const f of ['js/simulator.js', 'js/calculator.js', 'js/truth-table.js', 'js/kmap.js', 'js/history.js', 'js/chips.js', 'js/examples.js']) {
   try { vm.runInContext(readFileSync(f, 'utf8'), sandbox, { filename: f }); } catch (e) { /* módulos com DOM no topo são tolerados se funções puras carregarem */ }
 }
 test('portas lógicas', () => {
@@ -62,4 +62,28 @@ test('parseExpression', () => {
   assert.equal(p('A*B', { A: true, B: true }), true);
   assert.equal(p('A*B', { A: false, B: false }), false);
   assert.equal(p("A'", { A: true }), false);
+});
+
+test('exemplos prontos: dados consistentes', () => {
+  const ex = sandbox.EXAMPLES;
+  assert.ok(ex, 'EXAMPLES carregado');
+  // Simulador XOR com entradas diferentes -> saída 1
+  assert.notEqual(ex.simulator.a, ex.simulator.b);
+  assert.equal(sandbox.gateOutput(ex.simulator.gate, !!ex.simulator.a, !!ex.simulator.b), true);
+  // Tabela A*B+C e Karnaugh representam a mesma função
+  const p = sandbox.parseExpression;
+  for (let i = 0; i < 8; i++) {
+    const ctx = { A: !!(i & 4), B: !!(i & 2), C: !!(i & 1), D: false };
+    assert.equal(!!p(ex.table.expression, ctx), ex.kmap.minterms.includes(i), 'mintermo ' + i);
+  }
+  assert.equal(ex.circuit.expression, 'A+B*C');
+  // Conversor 42
+  assert.equal(sandbox.formatAnyBase(42, 2), '101010');
+  assert.equal(sandbox.formatAnyBase(42, 8), '52');
+  assert.equal(sandbox.formatAnyBase(42, 16), '2A');
+  // Pinagem 7408: VCC pino 14, GND pino 7, porta 1 = 1,2 -> 3
+  const map = sandbox.getPinout(ex.chip.chip).map;
+  assert.equal(map.find(p => p.type === 'VCC').pin, 14);
+  assert.equal(map.find(p => p.type === 'GND').pin, 7);
+  assert.equal(map.find(p => p.pin === 3).type, 'OUT');
 });

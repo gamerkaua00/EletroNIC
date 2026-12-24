@@ -1,0 +1,15 @@
+/* Exemplos prontos guiados */
+.example-btn { margin: 10px 0; }
+.example-explanation {
+    background: rgba(0, 255, 157, 0.06);
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text);
+}
+.chip-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0; font-size: 0.85rem; color: var(--text-muted); }
+.chip-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chip-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid var(--border); }

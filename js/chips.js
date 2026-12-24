@@ -1,4 +1,5 @@
 // --- CHIP PINOUT VISUALIZER ---
+let chipExampleHighlight = false;
 function drawChip() {
     const canvas = document.getElementById('chip-canvas');
     canvas.style.width = '350px';
@@ -25,6 +26,15 @@ function drawChip() {
         ctx.font="bold 11px Arial";
         if(pBot) { ctx.fillStyle=getColor(pBot.type); ctx.fillText(pBot.lbl, x-2, 245); }
         if(pTop) { ctx.fillStyle=getColor(pTop.type); ctx.fillText(pTop.lbl, x-2, 65); }
+        // Exemplo guiado: circula VCC (pino 14) e GND (pino 7).
+        if(chipExampleHighlight && pBot && pBot.type==='GND') {
+            ctx.strokeStyle='#000'; ctx.lineWidth=3;
+            ctx.beginPath(); ctx.arc(x+5, 240, 16, 0, Math.PI*2); ctx.stroke();
+        }
+        if(chipExampleHighlight && pTop && pTop.type==='VCC') {
+            ctx.strokeStyle='#ef4444'; ctx.lineWidth=3;
+            ctx.beginPath(); ctx.arc(x+5, 60, 16, 0, Math.PI*2); ctx.stroke();
+        }
     }
 }
 

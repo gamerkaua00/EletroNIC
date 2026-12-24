@@ -45,6 +45,9 @@
                     </div>
                 </div>
 
+                <button class="btn btn-outline example-btn" onclick="exampleSimulator()">▶ Ver exemplo (XOR)</button>
+                <p id="example-simulator-text" class="example-explanation hidden"></p>
+
                 <!-- MODO EXPLORAR -->
                 <div id="simulator-explore-mode">
                     <label>Escolha a Porta Lógica</label>
@@ -119,6 +122,9 @@
                         <option value="build">Montar Tabela</option>
                     </select>
                 </div>
+
+                <button class="btn btn-outline example-btn" onclick="exampleTruthTable()">▶ Ver exemplo (A·B + C)</button>
+                <p id="example-table-text" class="example-explanation hidden"></p>
 
                 <div id="mode-simple-controls">
                     <select id="tt-type" onchange="generateTruthTable()">
@@ -265,6 +271,9 @@
                     </select>
                 </div>
                 
+                <button class="btn btn-outline example-btn" onclick="exampleKMap()">▶ Ver exemplo guiado</button>
+                <p id="example-kmap-text" class="example-explanation hidden"></p>
+
                 <div class="kmap-wrapper">
                     <div id="kmap-container" class="kmap-grid vars-4"></div>
                 </div>
@@ -294,6 +303,8 @@
             <h2>Diagrama Lógico</h2>
             <div class="card">
                 <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">Expressão Atual: <span id="circuit-expression-display" style="color:var(--primary); font-family:'Courier New'; font-weight:bold;"></span></p>
+                <button class="btn btn-outline example-btn" onclick="exampleCircuit()">▶ Ver exemplo (A + B·C)</button>
+                <p id="example-circuit-text" class="example-explanation hidden"></p>
                 <div class="canvas-container canvas-container-wide">
                     <canvas id="circuit-canvas"></canvas>
                 </div>
@@ -316,6 +327,8 @@
             
             <div class="card">
                 <h3>Conversor Rápido</h3>
+                <button class="btn btn-outline example-btn" onclick="exampleConverter()">▶ Ver exemplo (42)</button>
+                <p id="example-converter-text" class="example-explanation hidden"></p>
                 <div class="conv-row"><span class="conv-label">DEC</span><input type="text" id="in-dec" oninput="convertBase('dec')" placeholder="Decimal (0-9)"></div>
                 <div class="conv-row"><span class="conv-label">BIN</span><input type="text" id="in-bin" oninput="convertBase('bin')" placeholder="Binário (0-1)"></div>
                 <div class="conv-row"><span class="conv-label">OCT</span><input type="text" id="in-oct" oninput="convertBase('oct')" placeholder="Octal (0-7)"></div>
@@ -369,6 +382,14 @@
                     <option value="7486">7486 - XOR (4 portas)</option>
                     <option value="74266">74266 - XNOR (4 portas)</option>
                 </select>
+                <button class="btn btn-outline example-btn" onclick="exampleChip()">▶ Ver exemplo (7408)</button>
+                <p id="example-chip-text" class="example-explanation hidden"></p>
+                <div class="chip-legend">
+                    <span><i style="background:#ef4444"></i>VCC (alimentação)</span>
+                    <span><i style="background:#000"></i>GND (terra)</span>
+                    <span><i style="background:#4ade80"></i>Entradas</span>
+                    <span><i style="background:#fbbf24"></i>Saídas</span>
+                </div>
                 <div class="canvas-container" style="background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);">
                     <canvas id="chip-canvas"></canvas>
                 </div>
@@ -554,6 +575,7 @@
     <script src="js/export.js"></script>
     <script src="js/history.js"></script>
     <script src="js/support.js"></script>
+    <script src="js/examples.js"></script>
     
     <script>
         // Gatilhos de Inicialização dos Módulos
