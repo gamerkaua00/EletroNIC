@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.kmz.eletronic" version="1.0.0" android-versionCode="10000" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:tools="http://schemas.android.com/tools">
+    <name>EletroNIC</name>
+    <description>Eletrônica digital para estudantes: portas lógicas, tabela verdade, Karnaugh, circuito, conversor e pinagem TTL.</description>
+    <author email="kmzsuportt1@gmail.com">Kauã Mazur dos Reis (KMZ Technologies)</author>
+    <content src="index.html" />
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="mailto:*" />
+    <preference name="ShowSplashScreen" value="false" />
+    <preference name="SplashScreenDelay" value="0" />
+    <preference name="FadeSplashScreen" value="false" />
+    <preference name="BackgroundColor" value="0xff0a0c10" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#0a0c10" />
+    <icon src="www/icon.png" />
+    <platform name="android">
+        <preference name="AndroidWindowSplashScreenAnimatedIcon" value="www/icon.png" />
+        <resource-file src="res/values/colors.xml" target="/app/src/main/res/values/colors.xml" />
+        <resource-file src="res/android/mipmap-anydpi-v26/ic_launcher.xml" target="/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" />
+        <resource-file src="res/android/mipmap-anydpi-v26/ic_launcher_round.xml" target="/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" />
+        <resource-file src="res/android/mipmap-mdpi/ic_launcher_foreground.png" target="/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png" />
+        <resource-file src="res/android/mipmap-mdpi/ic_launcher.png" target="/app/src/main/res/mipmap-mdpi/ic_launcher.png" />
+        <resource-file src="res/android/mipmap-mdpi/ic_launcher_round.png" target="/app/src/main/res/mipmap-mdpi/ic_launcher_round.png" />
+        <resource-file src="res/android/mipmap-hdpi/ic_launcher_foreground.png" target="/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png" />
+        <resource-file src="res/android/mipmap-hdpi/ic_launcher.png" target="/app/src/main/res/mipmap-hdpi/ic_launcher.png" />
+        <resource-file src="res/android/mipmap-hdpi/ic_launcher_round.png" target="/app/src/main/res/mipmap-hdpi/ic_launcher_round.png" />
+        <resource-file src="res/android/mipmap-xhdpi/ic_launcher_foreground.png" target="/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png" />
+        <resource-file src="res/android/mipmap-xhdpi/ic_launcher.png" target="/app/src/main/res/mipmap-xhdpi/ic_launcher.png" />
+        <resource-file src="res/android/mipmap-xhdpi/ic_launcher_round.png" target="/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png" />
+        <resource-file src="res/android/mipmap-xxhdpi/ic_launcher_foreground.png" target="/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png" />
+        <resource-file src="res/android/mipmap-xxhdpi/ic_launcher.png" target="/app/src/main/res/mipmap-xxhdpi/ic_launcher.png" />
+        <resource-file src="res/android/mipmap-xxhdpi/ic_launcher_round.png" target="/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png" />
+        <resource-file src="res/android/mipmap-xxxhdpi/ic_launcher_foreground.png" target="/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" />
+        <resource-file src="res/android/mipmap-xxxhdpi/ic_launcher.png" target="/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" />
+        <resource-file src="res/android/mipmap-xxxhdpi/ic_launcher_round.png" target="/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" />
+        <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
+            <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" />
+        </edit-config>
+    </platform>
+</widget>

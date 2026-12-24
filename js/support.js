@@ -66,6 +66,7 @@ function sendSupportTicket() {
         app_version: "1.0 (Cordova Release 2026)"
     };
 
+    try { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } catch (e) { try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch (_) {} }
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
         .then(function() {
             document.getElementById('ticket-display').innerText = generatedTicket;

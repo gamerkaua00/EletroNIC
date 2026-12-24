@@ -1,0 +1,50 @@
+# Checklist técnico — EletroNIC
+
+## Build reprodutível
+- [ ] Usar Node 22 LTS e Java 17 no CI; atualizar actions para versões major atuais e fixar por tag confiável.
+- [ ] Criar `package.json` + lockfile; instalar Cordova, plugins e minificador como devDependencies com versões exatas.
+- [ ] Manter `cordova-android` em versão compatível com target API exigido na data do envio; conferir requisitos oficiais antes de pagar taxa.
+- [ ] Definir `versionName` e `versionCode` em fonte única; incrementar `versionCode` a cada AAB enviado.
+- [ ] Gerar `config.xml` versionado em vez de montar o app do zero com muitos `sed` no workflow.
+- [ ] Separar build debug/teste de release assinado; nunca expor keystore/senhas em logs/artifacts.
+- [ ] Avaliar substituir action terceira de assinatura por `jarsigner`/`apksigner` oficiais do Android SDK, com secrets mascarados.
+- [ ] Publicar artifacts APK/AAB com retenção curta e checksum SHA-256.
+- [ ] Rodar testes antes do build e falhar o CI se referência local, ID duplicado ou CDN essencial aparecer.
+
+## Offline e dependências
+- [ ] Empacotar jsPDF localmente, com licença MIT incluída em avisos de terceiros.
+- [ ] Carregar EmailJS só ao abrir/enviar suporte, ou substituir por `mailto:`/formulário próprio; suporte é exceção online explícita.
+- [ ] Remover promessa “100% offline” até PDF e telas principais funcionarem em modo avião após instalação limpa.
+- [ ] Restringir origem/domínio e cota no painel EmailJS; monitorar abuso. Identificadores públicos não são senha, mas não devem ser republicados em relatórios.
+- [ ] Documentar licenças: Cordova/Apache-2.0, jsPDF/MIT, EmailJS/termos do serviço e plugins.
+
+## Android/permissões/assets
+- [ ] Inspecionar manifesto do AAB final; manter só permissões necessárias. Internet é necessária para suporte; armazenamento amplo não deve ser pedido se exportação usar seletor/compartilhamento moderno.
+- [ ] Testar exportação em Android recente sem permissão ampla de arquivos.
+- [ ] Otimizar `icon.png` para no máximo 512×512 na ficha e gerar mipmaps a partir de fonte menor; preservar identidade.
+- [ ] Conferir ícone adaptativo, splash, nome, pacote `com.kmz.eletronic`, target/min SDK e assinatura.
+- [ ] Remover `user-scalable=no` se possível para acessibilidade; testar fonte grande e TalkBack básico.
+
+## Qualidade
+- [ ] Versionar testes de portas, tabela verdade, Karnaugh, conversor e expressões inválidas.
+- [ ] Testes estáticos: arquivos referenciados existem, IDs únicos, sem CDN essencial, sem segredo privado.
+- [ ] Teste manual em S25 e outro Android, instalação limpa e atualização por cima.
+- [ ] Capturar screenshots reais somente depois do build aprovado; não usar mock como se fosse tela real.
+
+## Baseline detalhada sugerida
+- Runner ubuntu-24.04; actions atuais fixadas por SHA; Node 22 LTS exato em .nvmrc; Temurin 17.
+- Cordova CLI 13.0.0, cordova-android 15.1.0, plugin-file 8.1.3, file-opener2 4.0.0.
+- jsPDF 4.2.1 e @emailjs/browser 5.0.3 empacotados/lazy-load, testando mudanças de API.
+- versionCode sugerido: major*10000+minor*100+patch (1.0.0=10000), sempre crescente.
+- CI sem segredos; release manual com environment/aprovação, assinatura oficial, verificação de fingerprint e SHA256SUMS.
+- Allowlist de permissões no CI; esperado principalmente INTERNET, sem armazenamento amplo.
+- Conferir 16 KB page size se houver biblioteca nativa e file-opener2 em API 36.
+
+## Atualização 24/12/2026 (preparação aplicada)
+- [x] package.json/lockfile/.nvmrc/config.xml versionados; Node 22, Cordova 13.0.0, cordova-android 15.1.0 (target SDK 36, min 24), plugins fixados.
+- [x] jsPDF 4.2.1 e @emailjs/browser 5.0.3 empacotados em `vendor/`; CDN removida; suporte é exceção online.
+- [x] Testes versionados (`npm test`) e checagem estática (`npm run check`).
+- [x] Ícone otimizado 512×512 em `assets/icon-512.png` e `store/assets/icon-512.png`.
+- [ ] `READ_EXTERNAL_STORAGE` ainda é declarado pelo cordova-plugin-file-opener2 no manifesto gerado; avaliar remoção/substituição do plugin antes do envio e declarar no Data Safety se permanecer.
+- [ ] Workflow do GitHub precisa ser atualizado pela rota com permissão Workflows (conector não altera workflows); arquivo proposto em `docs/workflow-proposto.yml`.
+- [ ] Screenshots reais e teste em aparelho (S25 + outro Android).

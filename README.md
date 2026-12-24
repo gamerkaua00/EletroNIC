@@ -2,7 +2,7 @@
 
 # ⚡ EletroNIC
 
-**App de eletrônica digital para Android — tabelas verdade, Mapa de Karnaugh, diagramas de circuito e mais, tudo offline.**
+**App de eletrônica digital para Android — tabelas verdade, Mapa de Karnaugh, diagramas de circuito e mais, ferramentas principais offline.**
 
 Desenvolvido por **Kauã Mazur dos Reis** (KMZ Technologies)
 
@@ -16,7 +16,7 @@ EletroNIC é um aplicativo Android voltado a estudantes, técnicos e entusiastas
 eletrônica digital. A proposta é reunir num só app as ferramentas que normalmente
 exigem várias calculadoras/planilhas espalhadas: montar tabelas verdade, simplificar
 expressões booleanas, visualizar o circuito resultante e consultar pinagem de CIs TTL
-comuns — tudo funcionando **100% offline**.
+comuns — ferramentas principais funcionando **offline** (o envio de suporte é a exceção: precisa de internet).
 
 ## Funcionalidades
 
@@ -60,11 +60,32 @@ comuns — tudo funcionando **100% offline**.
 
 ## Build
 
-O app é construído automaticamente via GitHub Actions a cada push na branch
-`main`, gerando um APK (para instalação/teste direto) e um AAB (para publicação
-na Play Store), ambos assinados. Não é necessário rodar nada localmente para
-testar — basta baixar o artefato da execução mais recente na aba
-[Actions](../../actions).
+Pré-requisitos: Node 22 (ver `.nvmrc`) e Java 17 para build Android.
+
+```bash
+npm ci
+npm test
+npm run check
+npm run prepare:www
+npx cordova platform add android@15.1.0
+npx cordova build android --debug -- --packageType=apk
+```
+
+Versão atual: **1.0.0** (`versionCode 10000`), pacote `com.kmz.eletronic`.
+Dependências de runtime (jsPDF, EmailJS) ficam empacotadas em `vendor/`;
+o envio de suporte é a única função que precisa de internet.
+
+## Preparação para Play Store (sem taxa paga)
+
+Estado em 24/12/2026: preparação técnica/documental aplicada, **sem**
+conta de desenvolvedor, publicação ou monetização. Ver
+[`docs/checklist-tecnico.md`](./docs/checklist-tecnico.md),
+[`docs/data-safety-e-publico.md`](./docs/data-safety-e-publico.md),
+[`docs/validacao-testadores.md`](./docs/validacao-testadores.md) e
+[`store/ficha-play-store.md`](./store/ficha-play-store.md).
+Pendências: atualizar o workflow do Actions (proposta em
+`docs/workflow-proposto.yml`), screenshots reais, teste em aparelho e
+validação com 12 testadores antes de decidir pagar a taxa de US$ 25.
 
 ## Licença
 

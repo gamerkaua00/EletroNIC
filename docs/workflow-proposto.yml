@@ -1,0 +1,93 @@
+name: Build Android (EletroNIC)
+# PROPOSTO em 24/12/2026 — aplicar em .github/workflows/build.yml pela rota
+# com permissão Workflows. CI não usa segredos; release é manual.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Gerar APK/AAB release assinados'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: eletronic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run check
+      - name: Preparar www e plataforma Android
+        run: |
+          npm run prepare:www
+          npx cordova platform add android@15.1.0
+          npx cordova prepare android
+      - name: Conferir permissões do manifesto
+        run: grep -E 'uses-permission' platforms/android/app/src/main/AndroidManifest.xml || true
+      - name: Build APK debug
+        run: npx cordova build android --debug -- --packageType=apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EletroNIC-debug-apk
+          path: platforms/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci --ignore-scripts
+      - run: npm test && npm run check && npm run prepare:www
+      - run: npx cordova platform add android@15.1.0
+      - name: Build APK/AAB release (sem assinar)
+        run: |
+          npx cordova build android --release -- --packageType=apk
+          npx cordova build android --release -- --packageType=bundle
+      - name: Assinar com ferramentas oficiais
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
+          APK=$(ls platforms/android/app/build/outputs/apk/release/*-unsigned.apk)
+          AAB=$(ls platforms/android/app/build/outputs/bundle/release/*.aab)
+          BT=$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)
+          "$ANDROID_SDK_ROOT/build-tools/$BT/apksigner" sign --ks /tmp/release.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out EletroNIC-release.apk "$APK"
+          jarsigner -keystore /tmp/release.jks -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -signedjar EletroNIC-release.aab "$AAB" "$KEY_ALIAS"
+          rm -f /tmp/release.jks
+          sha256sum EletroNIC-release.apk EletroNIC-release.aab > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EletroNIC-release
+          path: |
+            EletroNIC-release.apk
+            EletroNIC-release.aab
+            SHA256SUMS.txt
+          retention-days: 30
