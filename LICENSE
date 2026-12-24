@@ -1,29 +1,40 @@
-Copyright (c) 2026 Kauã Mazur dos Reis (KMZ Technologies)
+Licença Proprietária — EletroNIC
+================================
 
-Todos os direitos reservados. / All rights reserved.
+© 2026 Kauã Mazur dos Reis / KMZ. Todos os direitos reservados.
 
-Este repositório e todo o seu conteúdo (código-fonte, assets, documentação e
-demais arquivos) são de propriedade exclusiva de Kauã Mazur dos Reis (KMZ
-Technologies). O código está disponível publicamente para fins de consulta e
-portfólio, mas isso NÃO concede permissão para copiar, redistribuir, modificar,
-sublicenciar ou usar comercialmente este software, no todo ou em parte, sem
-autorização prévia e por escrito do autor.
+1. Propriedade
+O EletroNIC (código-fonte, aplicativo, nome, imagens, textos e demais
+arquivos deste repositório) é propriedade de Kauã Mazur dos Reis / KMZ.
+O repositório estar público no GitHub serve para consulta e portfólio e
+NÃO concede nenhuma licença de código aberto (MIT, Apache, GPL ou similar).
 
-Nenhuma licença de código aberto (MIT, Apache, GPL ou similar) é concedida por
-este repositório estar publicamente visível no GitHub.
+2. Uso permitido
+Você pode baixar o aplicativo dos canais oficiais e usá-lo para fins
+pessoais e educacionais, gratuitamente. Apoio financeiro à KMZ, quando
+oferecido, é voluntário e não é exigido para usar o app.
 
-Para solicitar permissão de uso, entre em contato: kmzsuportt1@gmail.com
+3. Uso proibido sem permissão escrita
+Sem autorização prévia e por escrito do autor, é proibido:
+- copiar o código-fonte, no todo ou em parte, para outro projeto;
+- redistribuir o aplicativo ou o código, com ou sem alterações;
+- vender, alugar ou sublicenciar o aplicativo ou o código;
+- criar obras derivadas comerciais (versões modificadas, clones ou
+  produtos baseados neste código) para venda ou distribuição;
+- remover ou alterar avisos de direitos autorais e desta licença.
 
----
+4. Bibliotecas de terceiros
+Componentes de terceiros incluídos ou usados pelo EletroNIC (por exemplo,
+jsPDF e EmailJS, ver THIRD-PARTY-NOTICES.md) continuam sob as licenças
+próprias de seus autores. Esta licença não altera os direitos sobre esses
+componentes.
 
-This repository and all of its contents (source code, assets, documentation,
-and other files) are the exclusive property of Kauã Mazur dos Reis (KMZ
-Technologies). The code is publicly available for review and portfolio
-purposes only. This does NOT grant permission to copy, redistribute, modify,
-sublicense, or use this software commercially, in whole or in part, without
-prior written authorization from the author.
+5. Sem garantia
+O aplicativo é fornecido "como está", em fase de testes, sem garantia de
+qualquer tipo, expressa ou implícita, incluindo funcionamento contínuo,
+ausência de erros ou adequação a uma finalidade específica. O uso é por
+conta e risco do usuário, na máxima extensão permitida pela lei.
 
-No open-source license (MIT, Apache, GPL, or similar) is granted merely by
-this repository being publicly visible on GitHub.
-
-To request permission for use, contact: kmzsuportt1@gmail.com
+6. Permissões
+Para pedir permissão de uso além do permitido acima, entre em contato:
+kmzsuportt1@gmail.com

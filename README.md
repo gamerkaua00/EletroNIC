@@ -131,15 +131,17 @@ Distribuição atual: releases oficiais do GitHub com APK debug + EXE
 portátil (ver "Download" acima). Futuro cogitado: site KMZ linkando essas
 releases e versão web/PWA leve para iPhone. O repositório público
 ajuda portfólio e prova de autoria, mas expõe o código mesmo com licença
-proprietária; tornar privado é uma decisão separada de Kauã. Doação por Pix
-aleatória ou plataforma de apoio ainda é só plano, sem chave exposta.
+proprietária; tornar privado é uma decisão separada de Kauã. O apoio voluntário fica no site oficial KMZ (aba Apoie), sem bloquear o uso gratuito.
 
 ## Licença
 
-Este projeto é de código **proprietário** — veja [`LICENSE`](./LICENSE). O
-repositório está público para fins de portfólio e consulta, mas isso não
-concede permissão de uso, cópia ou redistribuição. Para isso, entre em
-contato: **kmzsuportt1@gmail.com**.
+© 2026 Kauã Mazur dos Reis / KMZ — **todos os direitos reservados**.
+O EletroNIC é software **proprietário**: você pode baixar o app dos canais
+oficiais e usá-lo para fins pessoais e educacionais, mas copiar o código,
+redistribuir, vender, sublicenciar ou criar derivados comerciais exige
+permissão prévia e por escrito. Bibliotecas de terceiros mantêm suas
+licenças próprias e o app é fornecido sem garantia. Detalhes em
+[`LICENSE`](./LICENSE); permissões: **kmzsuportt1@gmail.com**.
 
 ---
 
