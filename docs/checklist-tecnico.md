@@ -48,3 +48,16 @@
 - [ ] `READ_EXTERNAL_STORAGE` ainda é declarado pelo cordova-plugin-file-opener2 no manifesto gerado; avaliar remoção/substituição do plugin antes do envio e declarar no Data Safety se permanecer.
 - [ ] Workflow do GitHub precisa ser atualizado pela rota com permissão Workflows (conector não altera workflows); arquivo proposto em `docs/workflow-proposto.yml`.
 - [ ] Screenshots reais e teste em aparelho (S25 + outro Android).
+
+## Monetização: doação voluntária estilo WinRAR (ideia de Kauã, 24/12/2026)
+- Rota complementar/alternativa ao Pro único: app gratuito e completo para estudar; quem quiser apoiar, doa voluntariamente por um site KMZ. Quem não doar continua usando, sem bloqueio nem cobrança insistente.
+- Prós: combina com estudante sem cartão, gera confiança, não exige Play Billing de imediato e pode recuperar a taxa de desenvolvedor com poucos apoiadores.
+- Contras: receita imprevisível e provavelmente baixa sem audiência; exige página confiável, transparência sobre destino do apoio e cuidado para não parecer golpe.
+- Não implementar pagamento nem coletar Pix/dados bancários nesta etapa. Se um dia for feito, preferir plataforma de doação conhecida, ler termos/taxas, declarar finalidade, manter registro para imposto de renda conforme regras vigentes e nunca prometer recompensa que vire obrigação.
+- Dentro do app, qualquer botão/link de apoio deve respeitar as políticas da Play Store vigentes na época do envio; conferir antes de publicar.
+
+## iOS / iPhone (reclamação já recebida, 24/12/2026)
+- App iPhone nativo via Cordova iOS exige Mac com Xcode para compilar/assinar e conta Apple Developer paga para App Store/TestFlight. Não prometer iOS nativo agora e não pagar nada nesta etapa.
+- Alternativa realista: PWA/site KMZ responsivo, instalável pelo Safari ("Adicionar à Tela de Início"), reaproveitando o mesmo HTML/CSS/JS do EletroNIC.
+- Limitações do PWA no iOS: exportação/compartilhamento de PDF e imagem variam por versão do Safari, suporte continua precisando de internet, offline depende de cache do navegador e não há presença na App Store.
+- Manter arquitetura compatível: evitar APIs exclusivas do Cordova sem fallback web, manter vendor local e layout responsivo.

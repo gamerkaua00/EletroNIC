@@ -87,6 +87,19 @@ Pendências: atualizar o workflow do Actions (proposta em
 `docs/workflow-proposto.yml`), screenshots reais, teste em aparelho e
 validação com 12 testadores antes de decidir pagar a taxa de US$ 25.
 
+
+## Apoio voluntário e iPhone (planos, não implementados)
+
+Ideia de Kauã: um site KMZ estilo WinRAR para doações voluntárias de quem
+quiser apoiar; quem não doar continua usando o app gratuitamente. Isso pode
+complementar ou substituir um futuro Pro único, sem bloquear o estudo.
+Nenhum pagamento está implementado e nenhuma receita é prometida.
+
+Sobre iPhone: já houve reclamação de falta de suporte a iOS. App nativo
+exigiria Mac/Xcode e conta Apple Developer paga, então não é promessa atual.
+A alternativa realista é uma versão web/PWA responsiva instalável pelo
+Safari, reaproveitando o mesmo código, com limitações de exportação/offline.
+
 ## Licença
 
 Este projeto é de código **proprietário** — veja [`LICENSE`](./LICENSE). O
