@@ -1,22 +1,20 @@
-name: Build Android (EletroNIC)
-# PROPOSTO em 24/12/2026 — aplicar em .github/workflows/build.yml pela rota
-# com permissão Workflows. CI não usa segredos; release é manual.
+name: Build Android e Windows (EletroNIC)
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
-      release:
-        description: 'Gerar APK/AAB release assinados'
+      publish_release:
+        description: 'Publicar release oficial com APK e EXE'
         type: boolean
-        default: false
+        default: true
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: eletronic-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  ci:
+  android:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -32,62 +30,89 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run check
-      - name: Preparar www e plataforma Android
+      - name: Preparar www e Android
         run: |
           npm run prepare:www
           npx cordova platform add android@15.1.0
           npx cordova prepare android
-      - name: Conferir permissões do manifesto
-        run: grep -E 'uses-permission' platforms/android/app/src/main/AndroidManifest.xml || true
-      - name: Build APK debug
-        run: npx cordova build android --debug -- --packageType=apk
+      - name: Build APK de testes
+        run: |
+          npx cordova build android --debug -- --packageType=apk
+          mkdir -p dist
+          APK=$(ls platforms/android/app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$APK" dist/EletroNIC-android.apk
+          ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
-          name: EletroNIC-debug-apk
-          path: platforms/android/app/build/outputs/apk/debug/*.apk
-          retention-days: 14
-  release:
-    if: github.event_name == 'workflow_dispatch' && inputs.release
-    needs: ci
-    runs-on: ubuntu-24.04
+          name: EletroNIC-android
+          path: dist/EletroNIC-android.apk
+          retention-days: 30
+  windows:
+    runs-on: windows-2022
     timeout-minutes: 30
-    environment: release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
       - run: npm ci --ignore-scripts
-      - run: npm test && npm run check && npm run prepare:www
-      - run: npx cordova platform add android@15.1.0
-      - name: Build APK/AAB release (sem assinar)
+      - run: npm run prepare:www
+      - name: Copiar www para Electron
+        shell: pwsh
         run: |
-          npx cordova build android --release -- --packageType=apk
-          npx cordova build android --release -- --packageType=bundle
-      - name: Assinar com ferramentas oficiais
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          Remove-Item -Recurse -Force electron/www -ErrorAction SilentlyContinue
+          Copy-Item -Recurse www electron/www
+      - name: Build EXE portátil
+        working-directory: electron
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
-          APK=$(ls platforms/android/app/build/outputs/apk/release/*-unsigned.apk)
-          AAB=$(ls platforms/android/app/build/outputs/bundle/release/*.aab)
-          BT=$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)
-          "$ANDROID_SDK_ROOT/build-tools/$BT/apksigner" sign --ks /tmp/release.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out EletroNIC-release.apk "$APK"
-          jarsigner -keystore /tmp/release.jks -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -signedjar EletroNIC-release.aab "$AAB" "$KEY_ALIAS"
-          rm -f /tmp/release.jks
-          sha256sum EletroNIC-release.apk EletroNIC-release.aab > SHA256SUMS.txt
+          npm install --ignore-scripts=false
+          npm run build:win
+      - name: Preparar artefato Windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $exe = Get-ChildItem electron/dist/*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName dist/EletroNIC-windows-x64.exe
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
-          name: EletroNIC-release
-          path: |
-            EletroNIC-release.apk
-            EletroNIC-release.aab
-            SHA256SUMS.txt
+          name: EletroNIC-windows
+          path: dist/EletroNIC-windows-x64.exe
           retention-days: 30
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    needs: [android, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums e metadados
+        run: |
+          cd dist
+          ls -lh
+          sha256sum EletroNIC-android.apk EletroNIC-windows-x64.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          stat -c '%n %s bytes' EletroNIC-android.apk EletroNIC-windows-x64.exe > SIZES.txt
+          cat SIZES.txt
+      - name: Publicar release oficial
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0-testes.$(date -u +%Y%m%d%H%M)"
+          cat > notes.md <<'EOF'
+          EletroNIC 1.0.0 — versão de testes KMZ
+
+          - Android: APK de testes (debug), fora da Play Store. O Android pode pedir permissão para instalar.
+          - Windows: EXE portátil sem assinatura. O SmartScreen pode avisar; confira a fonte oficial KMZ e o SHA256.
+          - Screenshots reais e Play Store ficam para etapa posterior.
+          EOF
+          echo "" >> notes.md
+          echo "SHA256:" >> notes.md
+          cat dist/SHA256SUMS.txt >> notes.md
+          gh release create "$TAG" dist/EletroNIC-android.apk dist/EletroNIC-windows-x64.exe dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "EletroNIC 1.0.0 (testes)" --notes-file notes.md --latest
