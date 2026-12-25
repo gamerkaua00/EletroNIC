@@ -48,7 +48,7 @@ jobs:
         run: |
           npm run prepare:www
           npx cordova platform add android@15.1.0
-          npx cordova prepare android && (grep -q 'xmlns:tools' platforms/android/app/src/main/AndroidManifest.xml || sed -i 's|<manifest |<manifest xmlns:tools="http://schemas.android.com/tools" |' platforms/android/app/src/main/AndroidManifest.xml) && sed -i '/READ_EXTERNAL_STORAGE/{/tools:node/!d}' platforms/android/app/src/main/AndroidManifest.xml && grep -q 'xmlns:tools' platforms/android/app/src/main/AndroidManifest.xml || true; echo manifest-ok # schemas.android.com/tools" |' platforms/android/app/src/main/AndroidManifest.xml)
+          npx cordova prepare android && (grep -q 'xmlns:tools' platforms/android/app/src/main/AndroidManifest.xml || sed -i 's|<manifest |<manifest xmlns:tools="http://schemas.android.com/tools" |' platforms/android/app/src/main/AndroidManifest.xml) && sed -i '/READ_EXTERNAL_STORAGE/{/tools:node/!d}' platforms/android/app/src/main/AndroidManifest.xml && grep -q 'xmlns:tools' platforms/android/app/src/main/AndroidManifest.xml || true; sed -i '/READ_EXTERNAL_STORAGE/d' plugins/*/plugin.xml node_modules/cordova-plugin-*/plugin.xml platforms/android/app/src/main/AndroidManifest.xml 2>/dev/null || true; echo manifest-ok # schemas.android.com/tools" |' platforms/android/app/src/main/AndroidManifest.xml)
       - name: Build APK (release assinado com chave KMZ fixa, se houver secrets)
         env:
           PUBLISH_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
