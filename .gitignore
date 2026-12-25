@@ -32,3 +32,8 @@ Thumbs.db
 *.keystore
 credentials*.json
 service-account*.json
+dist/
+build.json
+*.p12
+electron/dist/
+electron/www/

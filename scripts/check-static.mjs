@@ -25,6 +25,10 @@ if (!cfg.includes(`version="${pkg.version}"`)) bad('version divergente package/c
 if (!cfg.includes('id="com.kmz.eletronic"')) bad('pacote divergente'); else ok('pacote com.kmz.eletronic');
 const vc = cfg.match(/android-versionCode="(\d+)"/);
 if (!vc) bad('android-versionCode ausente'); else ok('versionCode ' + vc[1]);
+// Permissão ampla de armazenamento não pode voltar silenciosamente.
+if (!cfg.includes('<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />')) bad('remoção de READ_EXTERNAL_STORAGE ausente no config.xml'); else ok('sem READ_EXTERNAL_STORAGE');
+const electronPkg = JSON.parse(readFileSync(join(root, 'electron/package.json'), 'utf8'));
+if (electronPkg.version !== pkg.version) bad('version divergente package/electron'); else ok('version Electron consistente');
 // Vendor presente
 for (const f of ['vendor/jspdf.umd.min.js', 'vendor/email.min.js']) {
   if (!existsSync(join(root, f))) bad('vendor ausente: ' + f);

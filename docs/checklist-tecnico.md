@@ -45,7 +45,7 @@
 - [x] jsPDF 4.2.1 e @emailjs/browser 5.0.3 empacotados em `vendor/`; CDN removida; suporte é exceção online.
 - [x] Testes versionados (`npm test`) e checagem estática (`npm run check`).
 - [x] Ícone otimizado 512×512 em `assets/icon-512.png` e `store/assets/icon-512.png`.
-- [ ] `READ_EXTERNAL_STORAGE` ainda é declarado pelo cordova-plugin-file-opener2 no manifesto gerado; avaliar remoção/substituição do plugin antes do envio e declarar no Data Safety se permanecer.
+- [x] `READ_EXTERNAL_STORAGE` removido do manifesto gerado via `tools:node="remove"` no `config.xml` (exportação usa cache do app + FileProvider); confirmar exportação no aparelho na próxima build.
 - [ ] Workflow do GitHub precisa ser atualizado pela rota com permissão Workflows (conector não altera workflows); arquivo proposto em `docs/workflow-proposto.yml`.
 - [ ] Screenshots reais e teste em aparelho (S25 + outro Android).
 

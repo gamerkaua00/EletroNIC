@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.kmz.eletronic" version="1.0.2" android-versionCode="10002" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:tools="http://schemas.android.com/tools">
+<widget id="com.kmz.eletronic" version="1.0.3" android-versionCode="10003" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:tools="http://schemas.android.com/tools">
     <name>EletroNIC</name>
     <description>Eletrônica digital para estudantes: portas lógicas, tabela verdade, Karnaugh, circuito, conversor e pinagem TTL.</description>
     <author email="kmzsuportt1@gmail.com">Kauã Mazur dos Reis (KMZ Technologies)</author>
@@ -34,6 +34,12 @@
         <resource-file src="res/android/mipmap-xxxhdpi/ic_launcher_foreground.png" target="/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" />
         <resource-file src="res/android/mipmap-xxxhdpi/ic_launcher.png" target="/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" />
         <resource-file src="res/android/mipmap-xxxhdpi/ic_launcher_round.png" target="/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" />
+        <!-- Exportação usa cache específico do app + FileProvider; não precisa
+             ler o armazenamento compartilhado. Remove a permissão herdada do
+             cordova-plugin-file-opener2 sem trocar o plugin/fluxo que funciona. -->
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+        </config-file>
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
             <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" />
         </edit-config>

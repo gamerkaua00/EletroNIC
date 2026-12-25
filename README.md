@@ -45,7 +45,7 @@ comuns — ferramentas principais funcionando **offline** (o envio de suporte é
 | Frontend | HTML5, CSS3, JavaScript puro (sem frameworks) |
 | PDF | [jsPDF](https://github.com/parallax/jsPDF) |
 | E-mail (suporte) | [EmailJS](https://www.emailjs.com/) |
-| CI/CD | GitHub Actions — build de APK de testes (debug) + EXE portátil a cada push relevante; release oficial só manual (`workflow_dispatch`) |
+| CI/CD | GitHub Actions — build de APK assinado de testes + EXE portátil a cada push relevante; release oficial só manual (`workflow_dispatch`) |
 
 ## Estrutura do repositório
 
@@ -56,7 +56,7 @@ comuns — ferramentas principais funcionando **offline** (o envio de suporte é
 ├── res/android/             # ícone adaptativo (Android 8+)
 ├── electron/                # shell Windows (main.cjs + electron-builder)
 ├── privacy-policy.html      # política de privacidade
-└── .github/workflows/       # pipeline de build (APK debug + EXE portátil)
+└── .github/workflows/       # pipeline de build (APK assinado + EXE portátil)
 ```
 
 ## Build
@@ -85,13 +85,13 @@ npm install
 npm run build:win
 ```
 
-Versão atual: **1.0.1** (`versionCode` base 10001; nas releases, `10000 + número da execução do Actions`, sempre crescente), pacote `com.kmz.eletronic`.
+Versão atual: **1.0.3** (`versionCode` base 10003; nas releases, `10000 + número da execução do Actions`, sempre crescente), pacote `com.kmz.eletronic`.
 Dependências de runtime (jsPDF, EmailJS) ficam empacotadas em `vendor/`;
 o envio de suporte é a única função que precisa de internet.
 
 ## Download (versão de testes)
 
-As releases oficiais no GitHub trazem o **APK de testes (debug)** para
+As releases oficiais no GitHub trazem o **APK de testes assinado com a chave KMZ** para
 Android e o **EXE portátil** para Windows, com `SHA256SUMS.txt` para
 conferir os arquivos. É uma versão de testes, fora da Play Store:
 
@@ -127,7 +127,7 @@ A alternativa realista é uma versão web/PWA responsiva instalável pelo
 Safari, reaproveitando o mesmo código, com limitações de exportação/offline.
 
 
-Distribuição atual: releases oficiais do GitHub com APK debug + EXE
+Distribuição atual: releases oficiais do GitHub com APK assinado + EXE
 portátil (ver "Download" acima). Futuro cogitado: site KMZ linkando essas
 releases e versão web/PWA leve para iPhone. O repositório público
 ajuda portfólio e prova de autoria, mas expõe o código mesmo com licença
