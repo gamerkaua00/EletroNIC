@@ -66,16 +66,34 @@ function sendSupportTicket() {
         app_version: "1.0 (Cordova Release 2026)"
     };
 
+    const showFallback = function(error) {
+        console.error("Falha no envio do EmailJS:", error);
+        document.getElementById('support-step-2').classList.add('hidden');
+        document.getElementById('support-step-1').classList.remove('hidden');
+        // No Windows (Electron/file://) o EmailJS pode recusar a origem e
+        // parecer "erro de rede". Fallback claro: e-mail já preenchido para
+        // o suporte KMZ, sem perder o relato nem o número do ticket.
+        const subject = encodeURIComponent('[EletroNIC] Ticket ' + generatedTicket);
+        const body = encodeURIComponent(fullMessageWithEmail + '\n\nTicket: ' + generatedTicket);
+        errDiv.innerHTML = '⚠️ Não consegui enviar automaticamente daqui (no Windows isso pode acontecer). ' +
+            'Seu relato não foi perdido: <a href="mailto:kmzsuportt1@gmail.com?subject=' + subject + '&body=' + body + '" ' +
+            'style="color:inherit;font-weight:700;text-decoration:underline;">toque aqui para enviar por e-mail</a> ' +
+            'já preenchido (ticket ' + generatedTicket + '), ou tente de novo.';
+        errDiv.style.display = 'block';
+    };
     try { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } catch (e) { try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch (_) {} }
+    let settled = false;
+    const timeout = setTimeout(function() {
+        if (!settled) { settled = true; showFallback(new Error('timeout')); }
+    }, 15000);
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
         .then(function() {
+            if (settled) return; settled = true; clearTimeout(timeout);
             document.getElementById('ticket-display').innerText = generatedTicket;
             document.getElementById('support-step-2').classList.add('hidden');
             document.getElementById('support-step-3').classList.remove('hidden');
         }, function(error) {
-            console.error("Falha no envio do EmailJS:", error);
-            alert("Ocorreu um erro de rede ao tentar conectar com os servidores. Verifique sua internet.");
-            document.getElementById('support-step-2').classList.add('hidden');
-            document.getElementById('support-step-1').classList.remove('hidden');
+            if (settled) return; settled = true; clearTimeout(timeout);
+            showFallback(error);
         });
 }

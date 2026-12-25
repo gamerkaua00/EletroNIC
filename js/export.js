@@ -341,7 +341,13 @@ function downloadBlobFile(blob, filename) {
 async function deliverPDF(doc, filename, canvas) {
     let blob = null;
     try {
-        blob = doc.output('blob');
+        // Tipo e extensão explícitos: sem isso o Electron/Chromium pode
+        // salvar o download do blob como arquivo .tmp no Windows.
+        if (!/\.pdf$/i.test(filename)) filename += '.pdf';
+        const rawBlob = doc.output('blob');
+        blob = rawBlob && rawBlob.type === 'application/pdf'
+            ? rawBlob
+            : new Blob([rawBlob], { type: 'application/pdf' });
 
         // 1) Tenta salvar o arquivo de verdade e abrir via Intent nativo do Android —
         // caminho mais confiável dentro de um app Cordova (não depende de APIs de

@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, dialog, shell } = require('electron');
 
 let mainWindow = null;
 
@@ -65,8 +65,50 @@ function createWindow() {
   });
   win.webContents.session.setPermissionCheckHandler(() => false);
 
+  // Downloads (PDF exportado): sem tratar will-download, o Chromium pode
+  // salvar o blob como .tmp. Força nome sugerido saneado em Downloads,
+  // garantindo .pdf quando o conteúdo é PDF.
+  win.webContents.session.on('will-download', (_event, item) => {
+    let name = path.basename(item.getFilename() || 'eletronic.pdf')
+      .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
+    if (item.getMimeType() === 'application/pdf' && !/\.pdf$/i.test(name)) {
+      name = name.replace(/\.[^.]*$/, '') + '.pdf';
+    }
+    item.setSavePath(path.join(app.getPath('downloads'), name));
+  });
+
   win.loadFile(path.join(__dirname, 'www', 'index.html'));
   return win;
+}
+
+// Sugere (uma vez, sem forçar) criar atalho na área de trabalho e no
+// menu Iniciar. EXE portátil: alvo é o arquivo portátil original, não o
+// executável temporário extraído.
+async function maybeSuggestShortcut(win) {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  const flagFile = path.join(app.getPath('userData'), 'shortcut-prompt.json');
+  const desktopLink = path.join(app.getPath('desktop'), 'EletroNIC.lnk');
+  const startLink = path.join(app.getPath('appData'),
+    'Microsoft', 'Windows', 'Start Menu', 'Programs', 'EletroNIC.lnk');
+  if (fs.existsSync(flagFile) || fs.existsSync(desktopLink) || fs.existsSync(startLink)) return;
+  const target = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'question',
+    buttons: ['Criar atalho', 'Agora não'],
+    defaultId: 0,
+    cancelId: 1,
+    title: 'EletroNIC',
+    message: 'Quer criar um atalho do EletroNIC?',
+    detail: 'Cria atalho na área de trabalho e no menu Iniciar para abrir sem procurar o arquivo. Você pode apagar depois.',
+  });
+  try { fs.mkdirSync(path.dirname(flagFile), { recursive: true }); fs.writeFileSync(flagFile, '{}'); } catch (_) {}
+  if (response !== 0) return;
+  const opts = { target, cwd: path.dirname(target), description: 'EletroNIC — eletrônica digital' };
+  try { shell.writeShortcutLink(desktopLink, 'create', opts); } catch (_) {}
+  try {
+    fs.mkdirSync(path.dirname(startLink), { recursive: true });
+    shell.writeShortcutLink(startLink, 'create', opts);
+  } catch (_) {}
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -82,7 +124,8 @@ if (!gotLock) {
     mainWindow.focus();
   });
   app.whenReady().then(() => {
-    createWindow();
+    const win = createWindow();
+    win.webContents.once('did-finish-load', () => { maybeSuggestShortcut(win).catch(() => {}); });
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
