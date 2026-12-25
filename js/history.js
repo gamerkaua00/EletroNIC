@@ -12,7 +12,7 @@ function getHistoryItems() {
     try {
         const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        return Array.isArray(parsed) ? parsed.filter(i => i && typeof i.expression === 'string' && i.expression) : [];
     } catch (e) {
         console.error('Erro ao ler o histórico local:', e);
         return [];
@@ -30,7 +30,9 @@ function saveHistoryItems(items) {
 }
 
 // type: 'table' | 'kmap' | 'circuit'
-function saveToHistory(type, expression) {
+function saveToHistory(type, expression, btn) {
+    expression = typeof expression === 'string' ? expression.trim() : '';
+    if (!HISTORY_TYPE_LABELS[type]) type = 'table';
     if (!expression || expression === '0' || expression === '1') {
         alert('Não há uma expressão válida pra salvar ainda.');
         return;
@@ -46,7 +48,7 @@ function saveToHistory(type, expression) {
     const trimmed = items.slice(0, HISTORY_MAX_ITEMS);
     if (saveHistoryItems(trimmed)) {
         renderHistoryList();
-        const btn = event && event.target ? event.target.closest('button') : null;
+        if (!btn && typeof event !== 'undefined' && event && event.target) btn = event.target.closest('button');
         if (btn) {
             const original = btn.innerText;
             btn.innerText = '✓ Salvo!';
@@ -83,6 +85,7 @@ function escapeHistoryHtml(value) {
 function formatHistoryDate(isoString) {
     try {
         const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '';
         const pad = n => String(n).padStart(2, '0');
         return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     } catch (e) {

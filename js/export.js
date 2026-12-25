@@ -201,18 +201,18 @@ function addExpressionHeader(sourceCanvas, expression, theme) {
 // Usa a biblioteca jsPDF (carregada via CDN no index.html). Calcula a escala pra caber
 // a imagem inteira na página SEM esticar/distorcer (mesma proporção largura/altura do
 // canvas original), evitando o problema classico de "imagem quebrada" em PDF.
-function exportCanvasToPDF(canvas, title) {
-    if (!canvas) return;
+function exportCanvasToPDF(canvas, title, btn) {
+    if (!canvas) { alert('Nada para exportar ainda. Gere o conteúdo primeiro e tente de novo.'); return; }
     // Feedback imediato: dá pra saber na hora que o toque foi registrado, mesmo antes de
     // qualquer geração/entrega de fato acontecer (ajuda a diferenciar "não reagiu ao toque"
     // de "reagiu, mas a entrega falhou depois").
-    const btn = (typeof event !== 'undefined' && event && event.target) ? event.target.closest('button') : null;
+    if (!btn && typeof event !== 'undefined' && event && event.target) btn = event.target.closest('button');
     let btnOriginalText = null;
     if (btn) { btnOriginalText = btn.innerText; btn.innerText = 'Gerando PDF...'; }
     const restoreBtn = () => { if (btn) setTimeout(() => { btn.innerText = btnOriginalText; }, 800); };
 
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert('Não foi possível carregar o gerador de PDF. Verifique sua conexão com a internet e tente novamente.');
+        alert('Não foi possível carregar o gerador de PDF do app. Feche e abra o EletroNIC e tente novamente.');
         restoreBtn();
         return;
     }
@@ -407,26 +407,26 @@ function currentSimpleOrCustomExpressionLabel() {
     return sel.options[sel.selectedIndex].text; // ex: "A E B (AND)"
 }
 
-function exportTablePDF() {
+function exportTablePDF(btn) {
     const raw = buildTableCanvas('truth-table-display');
     const canvas = addExpressionHeader(raw, currentSimpleOrCustomExpressionLabel(), 'dark');
-    exportCanvasToPDF(canvas, 'Tabela Verdade - EletroNIC');
+    exportCanvasToPDF(canvas, 'Tabela Verdade - EletroNIC', btn);
 }
 
-function exportBuildTablePDF() {
+function exportBuildTablePDF(btn) {
     calculateExpressionFromBuildTable(); // garante que a expressao esteja atualizada
     const raw = buildTableCanvas('build-table-display');
     const canvas = addExpressionHeader(raw, lastCalculatedEquation, 'dark');
-    exportCanvasToPDF(canvas, 'Tabela Verdade - EletroNIC');
+    exportCanvasToPDF(canvas, 'Tabela Verdade - EletroNIC', btn);
 }
 
-function exportKMapPDF() {
-    exportCanvasToPDF(buildKMapCanvas(), 'Mapa de Karnaugh - EletroNIC');
+function exportKMapPDF(btn) {
+    exportCanvasToPDF(buildKMapCanvas(), 'Mapa de Karnaugh - EletroNIC', btn);
 }
 
-function exportCircuitPDF() {
+function exportCircuitPDF(btn) {
     const raw = document.getElementById('circuit-canvas');
     const expr = document.getElementById('circuit-expression-display').innerText;
     const canvas = addExpressionHeader(raw, expr, 'light');
-    exportCanvasToPDF(canvas, 'Diagrama Lógico - EletroNIC');
+    exportCanvasToPDF(canvas, 'Diagrama Lógico - EletroNIC', btn);
 }

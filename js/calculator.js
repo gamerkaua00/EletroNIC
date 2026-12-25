@@ -77,7 +77,7 @@ function calcUniversal() {
     const valA = parseAnyBase(document.getElementById('calc-a').value, baseA), valB = parseAnyBase(document.getElementById('calc-b').value, baseB);
     // Feedback visível em vez de retornar em silêncio (parecia que o botão
     // não tinha reagido quando o valor era inválido para a base escolhida).
-    if (isNaN(valA) || isNaN(valB)) {
+    if (isNaN(valA) || isNaN(valB) || !isFinite(valA) || !isFinite(valB)) {
         showCalcError('Erro: valor inválido para a base');
         return;
     }
@@ -90,6 +90,7 @@ function calcUniversal() {
         return;
     }
     let res = (op === '+') ? valA + valB : (op === '-') ? valA - valB : (op === '*') ? valA * valB : valA / valB;
+    if (!isFinite(res)) { showCalcError('Erro: número grande demais'); return; }
     document.getElementById('res-dec').innerText = formatAnyBase(res, 10);
     document.getElementById('res-bin').innerText = formatAnyBase(res, 2);
     document.getElementById('res-oct').innerText = formatAnyBase(res, 8);

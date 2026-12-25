@@ -1,7 +1,7 @@
 // --- TRUTH TABLE & SAFE PARSING LOGIC ---
 function parseExpression(expr, ctx) {
     try {
-        let clean = expr.toUpperCase().replace(/\s+/g, ''); if(!clean) return null;
+        let clean = expr.toUpperCase().replace(/\s+/g, '').replace(/[·.]/g, '*'); if(!clean) return null;
         if(clean === '0') return false;
         if(clean === '1') return true;
 
@@ -31,9 +31,12 @@ function parseExpression(expr, ctx) {
         }
 
         // 2. INJETOR DE MULTIPLICAÇÃO SEGURO: Só injeta '*' entre variáveis ou parênteses encostados (ex: AB -> A*B, (A)(B) -> (A)*(B))
-        clean = clean.replace(/([A-D)])(?=[A-D(])/g, '$1*');
+        clean = clean.replace(/([A-D0-1)])(?=[A-D0-1(!])/g, '$1*');
+        // Constantes viram booleanos antes dos operadores (A*1, A+0, A⊕1, !1):
+        // sem isso o validador rejeitava o dígito e XOR/XNOR comparava com número.
+        clean = clean.replace(/\b1\b/g, 'true').replace(/\b0\b/g, 'false');
 
-        const atom = "!?(?:[A-D]|[0-1]|\\([^)]+\\))";
+        const atom = "!?(?:[A-D]|true|false|\\([^)]+\\))";
         while(clean.includes('\u22BC')) clean = clean.replace(new RegExp(`(${atom})\u22BC(${atom})`), '!($1&&$2)');
         while(clean.includes('\u22BD')) clean = clean.replace(new RegExp(`(${atom})\u22BD(${atom})`), '!($1||$2)');
         
@@ -48,7 +51,7 @@ function parseExpression(expr, ctx) {
             return null;
         }
 
-        return Function('"use strict";return (' + clean + ')')();
+        return !!Function('"use strict";return (' + clean + ')')();
     } catch(e) { return null; }
 }
 
@@ -336,9 +339,9 @@ function renderBuildTable() {
     buildRows.forEach((row, i) => {
         html += '<tr>';
         varNames.forEach(v => {
-            html += `<td class="build-cell ${cellClass(row[v])}" onclick="toggleBuildInputCell(${i}, '${v}')">${cellLabel(row[v])}</td>`;
+            html += `<td class="build-cell ${cellClass(row[v])}" tabindex="0" role="button" aria-label="${v} linha ${i + 1}: ${cellLabel(row[v])}. Toque para alternar" onclick="toggleBuildInputCell(${i}, '${v}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBuildInputCell(${i}, '${v}')}">${cellLabel(row[v])}</td>`;
         });
-        html += `<td class="build-cell ${cellClass(row.S)}" onclick="toggleBuildOutputCell(${i})">${cellLabel(row.S)}</td>`;
+        html += `<td class="build-cell ${cellClass(row.S)}" tabindex="0" role="button" aria-label="Saída linha ${i + 1}: ${cellLabel(row.S)}. Toque para alternar" onclick="toggleBuildOutputCell(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBuildOutputCell(${i})}">${cellLabel(row.S)}</td>`;
         html += '</tr>';
     });
     html += '</tbody>';

@@ -3,6 +3,7 @@ const EMAILJS_PUBLIC_KEY = "Kgh--G2bCKQhGtGc0";
 const EMAILJS_SERVICE_ID = "service_e3x7nst";
 const EMAILJS_TEMPLATE_ID = "template_aes7hzm";
 
+const APP_VERSION = "1.0.5";
 // --- GLOBAL STATE ---
 let lastCalculatedEquation = "";
 console.log("EletroNIC Iniciado. Copyright © 2026 KMZ. Todos os direitos reservados.");
@@ -11,6 +12,7 @@ console.log("EletroNIC Iniciado. Copyright © 2026 KMZ. Todos os direitos reserv
 window.addEventListener('load', () => {
     const splash = document.getElementById('splash-screen');
     setTimeout(() => {
+        if (!splash) return;
         splash.style.opacity = '0';
         setTimeout(() => {
             splash.style.display = 'none';
@@ -20,10 +22,12 @@ window.addEventListener('load', () => {
 
 // --- UI & TAB SWITCHING ---
 function switchTab(tabId, btn) {
+    const section = document.getElementById('section-' + tabId);
+    if (!section) return;
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('section-' + tabId).classList.add('active');
-    if(btn) btn.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
+    section.classList.add('active');
+    if(btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
     if(tabId==='chips') drawChip();
 }
 

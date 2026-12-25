@@ -97,7 +97,9 @@ function setSimulatorMode(mode) {
     document.getElementById('simulator-explore-mode').classList.toggle('hidden', isQuiz);
     document.getElementById('simulator-quiz-mode').classList.toggle('hidden', !isQuiz);
     document.getElementById('mode-explore-btn').classList.toggle('active', !isQuiz);
+    document.getElementById('mode-explore-btn').setAttribute('aria-pressed', String(!isQuiz));
     document.getElementById('mode-quiz-btn').classList.toggle('active', isQuiz);
+    document.getElementById('mode-quiz-btn').setAttribute('aria-pressed', String(isQuiz));
     if (isQuiz) nextQuizQuestion();
 }
 

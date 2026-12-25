@@ -40,8 +40,8 @@
                 <div class="flex-between" style="margin-bottom:16px;">
                     <label style="margin:0;">Modo</label>
                     <div class="mode-toggle-group">
-                        <button id="mode-explore-btn" class="mode-toggle-btn active" onclick="setSimulatorMode('explore')">Explorar</button>
-                        <button id="mode-quiz-btn" class="mode-toggle-btn" onclick="setSimulatorMode('quiz')">Quiz</button>
+                        <button id="mode-explore-btn" class="mode-toggle-btn active" aria-pressed="true" onclick="setSimulatorMode('explore')">Explorar</button>
+                        <button id="mode-quiz-btn" class="mode-toggle-btn" aria-pressed="false" onclick="setSimulatorMode('quiz')">Quiz</button>
                     </div>
                 </div>
 
@@ -51,7 +51,7 @@
                 <!-- MODO EXPLORAR -->
                 <div id="simulator-explore-mode">
                     <label>Escolha a Porta Lógica</label>
-                    <select id="gate-selector" onchange="updateGateLogic()">
+                    <select id="gate-selector" aria-label="Porta lógica" onchange="updateGateLogic()">
                         <option value="AND">AND (E)</option>
                         <option value="OR">OR (OU)</option>
                         <option value="NOT">NOT (NÃO)</option>
@@ -64,14 +64,14 @@
                     <div class="gate-visualizer">
                         <div class="io-row">
                             <div class="io-ctrl">
-                                <label class="switch"><input type="checkbox" id="inputA" onchange="updateGateLogic()"><span class="slider"></span></label>
+                                <label class="switch"><input type="checkbox" id="inputA" aria-label="Entrada A" onchange="updateGateLogic()"><span class="slider"></span></label>
                                 <span style="font-weight:bold; color:var(--text-muted)">Entrada A</span>
                             </div>
                             
                             <div id="gate-svg" style="width:120px; height:70px; display:flex; align-items:center; justify-content:center;"></div>
                             
                             <div class="io-ctrl" id="inputB-container">
-                                <label class="switch"><input type="checkbox" id="inputB" onchange="updateGateLogic()"><span class="slider"></span></label>
+                                <label class="switch"><input type="checkbox" id="inputB" aria-label="Entrada B" onchange="updateGateLogic()"><span class="slider"></span></label>
                                 <span style="font-weight:bold; color:var(--text-muted)">Entrada B</span>
                             </div>
                         </div>
@@ -94,7 +94,7 @@
                 <div id="simulator-quiz-mode" class="hidden">
                     <div class="quiz-score-row">
                         <span>Acertos: <strong id="quiz-score">0</strong> / <strong id="quiz-total">0</strong></span>
-                        <span class="quiz-reset-link" onclick="resetQuizScore()">Zerar</span>
+                        <button type="button" class="quiz-reset-link" onclick="resetQuizScore()">Zerar</button>
                     </div>
                     <div class="quiz-question-box">
                         <div id="quiz-question-text" class="quiz-question-text"></div>
@@ -116,7 +116,7 @@
             <div class="card">
                 <div class="flex-between" style="margin-bottom:10px;">
                     <label style="margin:0;">Tipo de Entrada</label>
-                    <select id="tt-mode" onchange="toggleTableMode()" style="width:170px; padding:8px; margin:0;">
+                    <select id="tt-mode" aria-label="Tipo de entrada" onchange="toggleTableMode()" style="width:170px; padding:8px; margin:0;">
                         <option value="simple">Porta Única</option>
                         <option value="custom">Expressão Livre</option>
                         <option value="build">Montar Tabela</option>
@@ -127,7 +127,7 @@
                 <p id="example-table-text" class="example-explanation hidden"></p>
 
                 <div id="mode-simple-controls">
-                    <select id="tt-type" onchange="generateTruthTable()">
+                    <select id="tt-type" aria-label="Porta da tabela" onchange="generateTruthTable()">
                         <option value="AND">A E B (AND)</option>
                         <option value="OR">A OU B (OR)</option>
                         <option value="XOR">A XOR B</option>
@@ -138,7 +138,7 @@
 
                 <div id="mode-custom-controls" class="hidden">
                     <div style="display:flex; gap:8px; align-items:center;">
-                        <input type="text" id="custom-expression" placeholder="Toque nos botões abaixo..." readonly style="margin:0;" onclick="updateCursorPos()">
+                        <input type="text" id="custom-expression" aria-label="Expressão lógica" placeholder="Toque nos botões abaixo..." readonly style="margin:0;" onclick="updateCursorPos()">
                         <button class="btn-icon" title="Ajuda" onclick="toggleHelpModal(true)">?</button>
                         <button class="btn btn-danger" style="width:auto; margin:0; padding:0 15px;" onclick="clearExpression()">Limpar</button>
                     </div>
@@ -182,7 +182,7 @@
                         <button class="btn btn-outline" onclick="sendToKMap()">Enviar para Mapa K</button>
                     </div>
                     <button class="btn btn-success" style="margin-top:10px;" onclick="sendToCircuit('custom')">Ver Circuito</button>
-                    <button class="btn btn-outline" style="margin-top:10px;" onclick="saveToHistory('table', document.getElementById('custom-expression').value)">💾 Salvar no Histórico</button>
+                    <button class="btn btn-outline" style="margin-top:10px;" onclick="saveToHistory('table', document.getElementById('custom-expression').value, this)">💾 Salvar no Histórico</button>
                     <div id="expression-error" style="color:var(--danger); display:none; font-size:0.9rem; margin-top:10px; text-align:center; background:rgba(239, 68, 68, 0.1); padding:8px; border-radius:8px;">Expressão inválida! Confira parênteses e operadores.</div>
                 </div>
 
@@ -190,7 +190,7 @@
                 <div id="mode-build-controls" class="hidden">
                     <div class="flex-between" style="margin-bottom:10px;">
                         <label style="margin:0;">Qtd. Variáveis</label>
-                        <select id="build-vars" onchange="onBuildVarsChange()" style="width:120px; padding:8px; margin:0;">
+                        <select id="build-vars" aria-label="Variáveis da tabela" onchange="onBuildVarsChange()" style="width:120px; padding:8px; margin:0;">
                             <option value="4">4 (ABCD)</option>
                             <option value="3">3 (ABC)</option>
                             <option value="2">2 (AB)</option>
@@ -221,15 +221,15 @@
                         <button class="btn btn-outline" onclick="sendBuildTableToCircuit()">Ver Circuito</button>
                     </div>
                     <div class="btn-row" style="margin-top:10px;">
-                        <button class="btn btn-outline" style="font-size:0.9rem;" onclick="exportBuildTablePDF()">📄 Exportar PDF</button>
+                        <button class="btn btn-outline" style="font-size:0.9rem;" onclick="exportBuildTablePDF(this)">📄 Exportar PDF</button>
                     </div>
-                    <button class="btn btn-outline" style="margin-top:10px;" onclick="calculateExpressionFromBuildTable(); saveToHistory('table', (lastCalculatedEquation || '0'))">💾 Salvar no Histórico</button>
+                    <button class="btn btn-outline" style="margin-top:10px;" onclick="calculateExpressionFromBuildTable(); saveToHistory('table', (lastCalculatedEquation || '0'), this)">💾 Salvar no Histórico</button>
                 </div>
                 <div id="help-modal-overlay" class="help-modal-overlay hidden" onclick="if(event.target===this) toggleHelpModal(false)">
                     <div class="help-modal">
                         <div class="flex-between" style="margin-bottom:10px;">
                             <h3 style="margin:0;">Como usar o teclado</h3>
-                            <button class="btn-icon" onclick="toggleHelpModal(false)">✕</button>
+                            <button class="btn-icon" aria-label="Fechar ajuda" onclick="toggleHelpModal(false)">✕</button>
                         </div>
                         <ul class="help-list">
                             <li><strong>A, B, C, D</strong> — variáveis de entrada</li>
@@ -252,7 +252,7 @@
                     </div>
                     
                     <div class="btn-row" style="margin-top:10px;">
-                        <button class="btn btn-outline" style="font-size:0.9rem;" onclick="exportTablePDF()">📄 Exportar PDF</button>
+                        <button class="btn btn-outline" style="font-size:0.9rem;" onclick="exportTablePDF(this)">📄 Exportar PDF</button>
                     </div>
                 </div>
             </div>
@@ -264,7 +264,7 @@
             <div class="card">
                 <div class="flex-between" style="margin-bottom:15px;">
                     <label style="margin:0;">Qtd. Variáveis</label>
-                    <select id="kmap-vars" onchange="initKMapGrid()" style="width:120px; padding:8px; margin:0;">
+                    <select id="kmap-vars" aria-label="Variáveis do mapa K" onchange="initKMapGrid()" style="width:120px; padding:8px; margin:0;">
                         <option value="4">4 (ABCD)</option>
                         <option value="3">3 (ABC)</option>
                         <option value="2">2 (AB)</option>
@@ -292,9 +292,9 @@
                 </div>
                 <button class="btn" style="margin-top:10px;" onclick="sendToCircuit('kmap')">Criar Circuito</button>
                 <div class="btn-row" style="margin-top:10px;">
-                    <button class="btn btn-outline" style="font-size:0.9rem;" onclick="exportKMapPDF()">📄 Exportar PDF</button>
+                    <button class="btn btn-outline" style="font-size:0.9rem;" onclick="exportKMapPDF(this)">📄 Exportar PDF</button>
                 </div>
-                <button class="btn btn-outline" style="margin-top:10px;" onclick="saveToHistory('kmap', (lastCalculatedEquation || '0'))">💾 Salvar no Histórico</button>
+                <button class="btn btn-outline" style="margin-top:10px;" onclick="saveToHistory('kmap', (lastCalculatedEquation || '0'), this)">💾 Salvar no Histórico</button>
             </div>
         </section>
 
@@ -306,14 +306,14 @@
                 <button class="btn btn-outline example-btn" onclick="exampleCircuit()">▶ Ver exemplo (A + B·C)</button>
                 <p id="example-circuit-text" class="example-explanation hidden"></p>
                 <div class="canvas-container canvas-container-wide">
-                    <canvas id="circuit-canvas"></canvas>
+                    <canvas id="circuit-canvas" role="img" aria-label="Diagrama do circuito lógico"></canvas>
                 </div>
                 <div class="btn-row" style="margin-top:15px;">
                     <button class="btn btn-outline" onclick="sendCircuitToTable()">Ver Tabela Verdade</button>
                     <button class="btn btn-outline" onclick="sendCircuitToKMap()">Ver Mapa K</button>
                 </div>
-                <button class="btn btn-outline" style="margin-top:10px; font-size:0.9rem;" onclick="exportCircuitPDF()">📄 Exportar PDF</button>
-                <button class="btn btn-outline" style="margin-top:10px;" onclick="saveToHistory('circuit', document.getElementById('circuit-expression-display').innerText)">💾 Salvar no Histórico</button>
+                <button class="btn btn-outline" style="margin-top:10px; font-size:0.9rem;" onclick="exportCircuitPDF(this)">📄 Exportar PDF</button>
+                <button class="btn btn-outline" style="margin-top:10px;" onclick="saveToHistory('circuit', document.getElementById('circuit-expression-display').innerText, this)">💾 Salvar no Histórico</button>
                 <p style="font-size:0.75rem; color:var(--text-muted); margin-top:10px; text-align:center;">
                     <span style="display:inline-block; width:8px; height:8px; background:var(--primary); border-radius:50%;"></span> Conexão &nbsp;
                     <span style="display:inline-block; width:8px; height:8px; background:#fff; border:1px solid #000; border-radius:50%;"></span> Inversor
@@ -329,31 +329,31 @@
                 <h3>Conversor Rápido</h3>
                 <button class="btn btn-outline example-btn" onclick="exampleConverter()">▶ Ver exemplo (42)</button>
                 <p id="example-converter-text" class="example-explanation hidden"></p>
-                <div class="conv-row"><span class="conv-label">DEC</span><input type="text" id="in-dec" oninput="convertBase('dec')" placeholder="Decimal (0-9)"></div>
-                <div class="conv-row"><span class="conv-label">BIN</span><input type="text" id="in-bin" oninput="convertBase('bin')" placeholder="Binário (0-1)"></div>
-                <div class="conv-row"><span class="conv-label">OCT</span><input type="text" id="in-oct" oninput="convertBase('oct')" placeholder="Octal (0-7)"></div>
-                <div class="conv-row"><span class="conv-label">HEX</span><input type="text" id="in-hex" oninput="convertBase('hex')" placeholder="Hexa (0-F)"></div>
+                <div class="conv-row"><span class="conv-label">DEC</span><input type="text" id="in-dec" aria-label="Decimal" oninput="convertBase('dec')" placeholder="Decimal (0-9)"></div>
+                <div class="conv-row"><span class="conv-label">BIN</span><input type="text" id="in-bin" aria-label="Binário" oninput="convertBase('bin')" placeholder="Binário (0-1)"></div>
+                <div class="conv-row"><span class="conv-label">OCT</span><input type="text" id="in-oct" aria-label="Octal" oninput="convertBase('oct')" placeholder="Octal (0-7)"></div>
+                <div class="conv-row"><span class="conv-label">HEX</span><input type="text" id="in-hex" aria-label="Hexadecimal" oninput="convertBase('hex')" placeholder="Hexa (0-F)"></div>
                 <button class="btn btn-outline" onclick="clearConv()">Limpar Campos</button>
             </div>
 
             <div class="card">
                 <h3>Cálculos</h3>
                 <div class="calc-input-group">
-                    <input type="text" id="calc-a" placeholder="Valor A" oninput="filterCalc(this, 'base-a')">
-                    <select id="base-a" onchange="filterCalc(document.getElementById('calc-a'), 'base-a')" style="width:90px; margin:0;">
+                    <input type="text" id="calc-a" aria-label="Valor A" placeholder="Valor A" oninput="filterCalc(this, 'base-a')">
+                    <select id="base-a" aria-label="Base do valor A" onchange="filterCalc(document.getElementById('calc-a'), 'base-a')" style="width:90px; margin:0;">
                         <option value="2">BIN</option><option value="10" selected>DEC</option><option value="8">OCT</option><option value="16">HEX</option>
                     </select>
                 </div>
                 
                 <div style="display:flex; justify-content:center; margin-bottom:12px; gap:8px;">
-                    <select id="calc-op" style="width:80px; text-align:center; font-weight:bold; font-size:1.2rem; margin:0;">
+                    <select id="calc-op" aria-label="Operação" style="width:80px; text-align:center; font-weight:bold; font-size:1.2rem; margin:0;">
                         <option value="+">+</option><option value="-">-</option><option value="*">×</option><option value="/">÷</option>
                     </select>
                 </div>
 
                 <div class="calc-input-group">
-                    <input type="text" id="calc-b" placeholder="Valor B" oninput="filterCalc(this, 'base-b')">
-                    <select id="base-b" onchange="filterCalc(document.getElementById('calc-b'), 'base-b')" style="width:90px; margin:0;">
+                    <input type="text" id="calc-b" aria-label="Valor B" placeholder="Valor B" oninput="filterCalc(this, 'base-b')">
+                    <select id="base-b" aria-label="Base do valor B" onchange="filterCalc(document.getElementById('calc-b'), 'base-b')" style="width:90px; margin:0;">
                         <option value="2" selected>BIN</option><option value="10">DEC</option><option value="8">OCT</option><option value="16">HEX</option>
                     </select>
                 </div>
@@ -373,7 +373,7 @@
         <section id="section-chips" class="view-section">
             <h2>Pinagem (Chips TTL)</h2>
             <div class="card">
-                <select id="chip-selector" onchange="drawChip()">
+                <select id="chip-selector" aria-label="Chip TTL" onchange="drawChip()">
                     <option value="7408">7408 - AND (4 portas)</option>
                     <option value="7432">7432 - OR (4 portas)</option>
                     <option value="7404">7404 - NOT (6 portas)</option>
@@ -391,7 +391,7 @@
                     <span><i style="background:#fbbf24"></i>Saídas</span>
                 </div>
                 <div class="canvas-container" style="background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);">
-                    <canvas id="chip-canvas"></canvas>
+                    <canvas id="chip-canvas" role="img" aria-label="Pinagem do chip TTL selecionado"></canvas>
                 </div>
             </div>
         </section>
@@ -402,7 +402,7 @@
             <div class="card">
                 <div style="text-align:center; padding: 20px 0;">
                     <h3 style="color:var(--primary); font-size: 1.5rem;">EletroNIC</h3>
-                    <p style="color:var(--text-muted);">Versão 1.0 (KMZ Release)</p>
+                    <p style="color:var(--text-muted);">Versão 1.0.5 (KMZ Release)</p>
                 </div>
                 
                 <button class="btn btn-success" style="margin-bottom: 25px; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);" onclick="openSupportModal()">
@@ -463,7 +463,7 @@
                 <div style="margin-top:30px; padding-top:20px; border-top:1px solid var(--border);">
                     <div class="flex-between" style="margin-bottom:15px;">
                         <h3 style="color:var(--primary); margin:0;">Histórico</h3>
-                        <span style="font-size:0.85rem; color:var(--danger); cursor:pointer; font-weight:bold;" onclick="clearHistory()">Limpar Tudo</span>
+                        <button type="button" style="font-size:0.85rem; color:var(--danger); cursor:pointer; font-weight:bold; background:none; border:none; padding:8px;" onclick="clearHistory()">Limpar Tudo</button>
                     </div>
                     <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:12px;">
                         Expressões salvas na Tabela, no Mapa K ou no Circuito ficam guardadas aqui, só no seu aparelho. Nada é salvo automaticamente.
@@ -496,28 +496,28 @@
     </main>
 
     <nav>
-        <button class="nav-btn active" onclick="switchTab('gates', this)"><svg viewBox="0 0 24 24"><path d="M9,2C5.93,2 4.14,3.23 3.09,4.92L11,17.18L18.91,4.92C17.86,3.23 16.07,2 13,2H9M6,20A2,2 0 0,0 8,22H14A2,2 0 0,0 16,20V19H6V20Z"/></svg>Sim</button>
-        <button class="nav-btn" onclick="switchTab('table', this)"><svg viewBox="0 0 24 24"><path d="M4,3H20A2,2 0 0,1 22,5V20A2,2 0 0,1 20,22H4A2,2 0 0,1 2,20V5A2,2 0 0,1 4,3M4,7V10H8V7H4M10,7V10H14V7H10M20,10V7H16V10H20M4,12V15H8V12H4M4,20H8V17H4V20M10,12V15H14V12H10M10,20H14V17H10V20M20,20V17H16V20H20M20,12H16V15H20V12Z"/></svg>Tab</button>
-        <button class="nav-btn" onclick="switchTab('kmap', this)"><svg viewBox="0 0 24 24"><path d="M3,3H21V21H3V3M5,5V19H19V5H5M7,7H17V9H7V7M7,11H17V13H7V11M7,15H17V17H7V15Z"/></svg>Map</button>
-        <button class="nav-btn" onclick="switchTab('circuit', this)"><svg viewBox="0 0 24 24"><path d="M15,9A1,1 0 0,1 16,8A1,1 0 0,1 17,9A1,1 0 0,1 16,10A1,1 0 0,1 15,9M11,9A1,1 0 0,1 12,8A1,1 0 0,1 13,9A1,1 0 0,1 12,10A1,1 0 0,1 11,9M7,9A1,1 0 0,1 8,8A1,1 0 0,1 9,9A1,1 0 0,1 8,10A1,1 0 0,1 7,9M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 3,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V5H19V19Z"/></svg>Circ</button>
-        <button class="nav-btn" onclick="switchTab('calc', this)"><svg viewBox="0 0 24 24"><path d="M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2M7,4V8H17V4H7M7,10V12H9V10H7M11,10V12H13V10H11M15,10V12H17V10H15M7,14V16H9V14H7M11,14V16H13V14H11M15,14V16H17V14H15M7,18V20H9V18H7M11,18V20H13V18H11M15,18V20H17V18H15Z"/></svg>Calc</button>
-        <button class="nav-btn" onclick="switchTab('chips', this)"><svg viewBox="0 0 24 24"><path d="M9,2H15V4H9V2M3,6H21V20H3V6M5,8V18H19V8H5M7,10H9V12H7V10M11,10H13V12H11V10M15,10H17V12H15V10Z"/></svg>Chip</button>
-        <button class="nav-btn" onclick="switchTab('manual', this)"><svg viewBox="0 0 24 24"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"/></svg>Ajuda</button>
+        <button class="nav-btn active" aria-label="Simulador" aria-current="page" onclick="switchTab('gates', this)"><svg viewBox="0 0 24 24"><path d="M9,2C5.93,2 4.14,3.23 3.09,4.92L11,17.18L18.91,4.92C17.86,3.23 16.07,2 13,2H9M6,20A2,2 0 0,0 8,22H14A2,2 0 0,0 16,20V19H6V20Z"/></svg>Sim</button>
+        <button class="nav-btn" aria-label="Tabela Verdade" onclick="switchTab('table', this)"><svg viewBox="0 0 24 24"><path d="M4,3H20A2,2 0 0,1 22,5V20A2,2 0 0,1 20,22H4A2,2 0 0,1 2,20V5A2,2 0 0,1 4,3M4,7V10H8V7H4M10,7V10H14V7H10M20,10V7H16V10H20M4,12V15H8V12H4M4,20H8V17H4V20M10,12V15H14V12H10M10,20H14V17H10V20M20,20V17H16V20H20M20,12H16V15H20V12Z"/></svg>Tab</button>
+        <button class="nav-btn" aria-label="Mapa de Karnaugh" onclick="switchTab('kmap', this)"><svg viewBox="0 0 24 24"><path d="M3,3H21V21H3V3M5,5V19H19V5H5M7,7H17V9H7V7M7,11H17V13H7V11M7,15H17V17H7V15Z"/></svg>Map</button>
+        <button class="nav-btn" aria-label="Circuito" onclick="switchTab('circuit', this)"><svg viewBox="0 0 24 24"><path d="M15,9A1,1 0 0,1 16,8A1,1 0 0,1 17,9A1,1 0 0,1 16,10A1,1 0 0,1 15,9M11,9A1,1 0 0,1 12,8A1,1 0 0,1 13,9A1,1 0 0,1 12,10A1,1 0 0,1 11,9M7,9A1,1 0 0,1 8,8A1,1 0 0,1 9,9A1,1 0 0,1 8,10A1,1 0 0,1 7,9M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 3,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V5H19V19Z"/></svg>Circ</button>
+        <button class="nav-btn" aria-label="Calculadora" onclick="switchTab('calc', this)"><svg viewBox="0 0 24 24"><path d="M7,2H17A2,2 0 0,1 19,4V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V4A2,2 0 0,1 7,2M7,4V8H17V4H7M7,10V12H9V10H7M11,10V12H13V10H11M15,10V12H17V10H15M7,14V16H9V14H7M11,14V16H13V14H11M15,14V16H17V14H15M7,18V20H9V18H7M11,18V20H13V18H11M15,18V20H17V18H15Z"/></svg>Calc</button>
+        <button class="nav-btn" aria-label="Pinagem" onclick="switchTab('chips', this)"><svg viewBox="0 0 24 24"><path d="M9,2H15V4H9V2M3,6H21V20H3V6M5,8V18H19V8H5M7,10H9V12H7V10M11,10H13V12H11V10M15,10H17V12H15V10Z"/></svg>Chip</button>
+        <button class="nav-btn" aria-label="Ajuda" onclick="switchTab('manual', this)"><svg viewBox="0 0 24 24"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"/></svg>Ajuda</button>
     </nav>
     
     <!-- MODAL DE EXPORTAÇÃO EXPANDIDO -->
-    <div id="export-modal" class="modal">
+    <div id="export-modal" class="modal" role="dialog" aria-modal="true" aria-label="Imagem exportada">
         <div class="modal-content">
-            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <button type="button" class="close-modal" aria-label="Fechar" onclick="closeModal()">&times;</button>
             <div class="modal-header-text">Tire um Print para Salvar - KMZ App</div>
-            <img id="modal-img" src="" />
+            <img id="modal-img" src="" alt="Imagem exportada para salvar" />
         </div>
     </div>
 
     <!-- MODAL INTERATIVO DO VOLT IA ATUALIZADO -->
-    <div id="support-modal" class="modal">
+    <div id="support-modal" class="modal" role="dialog" aria-modal="true" aria-label="Suporte Volt">
         <div class="modal-content" style="max-width: 440px; height: auto; min-height: 380px; padding: 22px; border-radius: 16px; border-color: var(--primary);">
-            <span class="close-modal" onclick="closeSupportModal()">&times;</span>
+            <button type="button" class="close-modal" aria-label="Fechar suporte" onclick="closeSupportModal()">&times;</button>
             
             <div id="support-header" style="width:100%; text-align:left; border-bottom: 1px solid var(--border); padding-bottom:10px; margin-bottom:15px;">
                 <span style="color:var(--primary); font-weight:bold; font-size:1.2rem;">⚡ Volt IA - Triagem</span>
@@ -530,10 +530,10 @@
                 </p>
                 
                 <!-- Novo Campo: E-mail de Retorno -->
-                <input type="email" id="support-user-email" placeholder="Seu melhor e-mail para darmos o retorno..." style="width:100%; padding:12px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; margin-bottom:12px; font-size:0.95rem;">
+                <input type="email" id="support-user-email" aria-label="Seu e-mail" placeholder="Seu melhor e-mail para darmos o retorno..." style="width:100%; padding:12px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; margin-bottom:12px; font-size:0.95rem;">
                 
                 <!-- Campo de Mensagem -->
-                <textarea id="support-message" placeholder="Descreva aqui o problem enfrentado no app..." style="width:100%; height:90px; padding:12px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; resize:none; font-family:inherit; font-size:0.95rem;"></textarea>
+                <textarea id="support-message" aria-label="Descrição do problema" placeholder="Descreva aqui o problem enfrentado no app..." style="width:100%; height:90px; padding:12px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; resize:none; font-family:inherit; font-size:0.95rem;"></textarea>
                 
                 <div id="volt-inline-error" style="color: var(--danger); font-size: 0.85rem; margin-top: 5px; display: none;"></div>
                 <button class="btn" style="margin-top:12px;" onclick="sendSupportTicket()">Enviar para Suporte</button>

@@ -30,7 +30,7 @@ function sendCircuitToKMap() {
 }
 
 function normalizeCircuitExpression(expr) {
-    let clean = expr.toUpperCase().replace(/\s+/g, '');
+    let clean = expr.toUpperCase().replace(/\s+/g, '').replace(/[·.]/g, '*');
     
     // Limpeza de parênteses soltos do KMap
     clean = clean.replace(/\(([A-D])\)'/g, "$1'");
@@ -65,7 +65,7 @@ function normalizeCircuitExpression(expr) {
         }
     }
     
-    clean = clean.replace(/([A-D!)]+)(?=[A-D!(])/g, '$1*');
+    clean = clean.replace(/([A-D0-1)])(?=[A-D0-1(!])/g, '$1*');
     clean = clean.replace(/!\(([A-D])\)/g, '!$1');
     return clean;
 }
@@ -76,6 +76,10 @@ function drawCircuit(expr) {
     
     let clean = normalizeCircuitExpression(expr);
     
+    if(clean==='!0') clean='1'; else if(clean==='!1') clean='0';
+    // Absorção simples no nível principal: A+1=1 e A*0=0 (sem parênteses).
+    if(!clean.includes('(') && /(^|\+)1(\+|$)/.test(clean)) clean='1';
+    else if(!clean.includes('(') && /(^|\*)0(\*|$)/.test(clean)) clean='0';
     if(clean==='0'||clean==='1') { 
         const ctx = setupCanvas(canvas); ctx.clearRect(0,0,canvas.width,canvas.height);
         ctx.font="bold 20px Arial"; ctx.fillStyle="#333"; ctx.fillText("Saída Constante: "+clean,50,50); return; 
@@ -139,7 +143,11 @@ function drawCircuit(expr) {
             if (term.includes('*')) localGateType = 'AND';
         }
 
-        if(term.includes('\u2295')) { 
+        const negGroup = term.match(/^!\((.+)\)$/);
+        if(negGroup && (negGroup[1].includes('+') || negGroup[1].includes('*'))) {
+            localGateType = negGroup[1].includes('+') ? 'NOR' : 'NAND';
+            negGroup[1].split(/[+*]/).forEach(part => { const m = part.match(/(!?)([A-D])/); if(m) lits.push({c:m[2], n:m[1]==='!'}); });
+        } else if(term.includes('\u2295')) { 
             localGateType = 'XOR';
             term.split('\u2295').forEach(p => { const m = p.match(/([A-D])/); if(m) lits.push({c:m[1], n:p.includes('!')}); });
         } else if(term.includes('\u2299')) {
@@ -156,18 +164,16 @@ function drawCircuit(expr) {
             localGateType = 'NOR';
             term.split('\u22BD').forEach(p => { const m = p.match(/([A-D])/); if(m) lits.push({c:m[1], n:p.includes('!')}); });
         } else {
-            ['A','B','C','D'].forEach(v => {
-                if (term.includes(v)) {
-                    let isNegated = false;
-                    let vIdx = term.indexOf(v);
-                    if (vIdx > 0 && term[vIdx - 1] === '!') isNegated = true;
-                    lits.push({ c: v, n: isNegated });
-                }
-            });
+            for (const m of term.matchAll(/(!?)([A-D])/g)) {
+                const lit = { c: m[2], n: m[1] === '!' };
+                if (!lits.some(l => l.c === lit.c && l.n === lit.n)) lits.push(lit);
+            }
             lits.sort((x, y) => railX[x.c] - railX[y.c]);
         }
         
         if(lits.length === 0) return;
+        // A·!A dentro de um termo AND é 0: termo não contribui para o OR final.
+        if(localGateType === 'AND' && lits.some(l => lits.some(o => o.c === l.c && o.n !== l.n))) return;
         let curX = startGateX;
         
         if (lits.length === 1 && localGateType === 'AND') {
@@ -203,7 +209,10 @@ function drawCircuit(expr) {
         } currentY += rowHeight;
     });
 
-    if (termOutputs.length === 1) {
+    if (termOutputs.length === 0) {
+        ctx.font = "bold 20px Arial"; ctx.fillStyle = "#333";
+        ctx.fillText("Saída Constante: 0", 50, 50);
+    } else if (termOutputs.length === 1) {
         ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.moveTo(termOutputs[0].x, termOutputs[0].y); ctx.lineTo(termOutputs[0].x + 50, termOutputs[0].y); ctx.stroke();
         ctx.fillStyle = '#000'; ctx.fillText("Y", termOutputs[0].x + 55, termOutputs[0].y + 4);
     } else {

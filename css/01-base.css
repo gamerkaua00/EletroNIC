@@ -210,3 +210,8 @@ h3 {
 
 .hidden { display: none !important; }
 .flex-between { display: flex; justify-content: space-between; align-items: center; }
+
+/* Foco visível para teclado/leitor de tela (não muda o visual no toque) */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.switch input:focus-visible + .slider { outline: 3px solid var(--primary); outline-offset: 2px; }
+button.close-modal, button.quiz-reset-link { background: none; border: none; font: inherit; }

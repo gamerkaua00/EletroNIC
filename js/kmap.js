@@ -17,7 +17,7 @@ function initKMapGrid() {
         colsGray.forEach((cVal) => {
             const rVal = rowsGray[rIdx]; let minterm = 0;
             if(numVars===4) minterm=(rVal<<2)|cVal; else if(numVars===3) minterm=(rVal<<2)|cVal; else minterm=(rVal<<1)|cVal;
-            container.innerHTML += `<div class="kmap-cell state-0" id="cell-${minterm}" onclick="toggleCell(${minterm})">0</div>`;
+            container.innerHTML += `<div class="kmap-cell state-0" id="cell-${minterm}" tabindex="0" role="button" aria-label="Casa ${minterm}: 0. Toque para alternar" onclick="toggleCell(${minterm})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCell(${minterm})}">0</div>`;
         });
     });
 }
@@ -26,7 +26,8 @@ function toggleCell(idx) {
     kmapData[idx] = (kmapData[idx]+1)%3; 
     const el = document.getElementById(`cell-${idx}`); 
     el.className = 'kmap-cell'+(kmapData[idx]===1?' state-1':kmapData[idx]===2?' state-x':' state-0'); 
-    el.innerText = kmapData[idx]===2?'X':kmapData[idx]; 
+    el.innerText = kmapData[idx]===2?'X':kmapData[idx];
+    el.setAttribute('aria-label', `Casa ${idx}: ${el.innerText}. Toque para alternar`);
 }
 
 function highlightGroup(indices) {
@@ -57,7 +58,7 @@ function solveKMap() {
     const xorPattern = checkSemanticXor(minterms, currentVars);
     if(xorPattern) { 
         const ms = JSON.stringify(minterms);
-        eqBox.innerHTML = `Y = <span class="interactive-term" onclick="highlightGroup(${ms})">${xorPattern}</span>`;
+        eqBox.innerHTML = `Y = <span class="interactive-term" tabindex="0" role="button" aria-label="Destacar agrupamento" onclick="highlightGroup(${ms})">${xorPattern}</span>`;
         lastCalculatedEquation = xorPattern; 
         solutionGroups=[minterms]; 
         return; 
@@ -76,7 +77,7 @@ function solveKMap() {
     solution.forEach((group, idx) => {
         const term = formatTerm(group, currentVars);
         const mintermsStr = JSON.stringify(group.minterms);
-        html += `<span class="interactive-term" onclick="highlightGroup(${mintermsStr})">${term}</span>`;
+        html += `<span class="interactive-term" tabindex="0" role="button" aria-label="Destacar agrupamento" onclick="highlightGroup(${mintermsStr})">${term}</span>`;
         if(idx < solution.length - 1) html += " + ";
     });
     eqBox.innerHTML = html;

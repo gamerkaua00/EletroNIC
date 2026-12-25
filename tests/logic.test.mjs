@@ -87,3 +87,79 @@ test('exemplos prontos: dados consistentes', () => {
   assert.equal(map.find(p => p.type === 'GND').pin, 7);
   assert.equal(map.find(p => p.pin === 3).type, 'OUT');
 });
+
+test('expressões com constantes 0/1', () => {
+  const p = sandbox.parseExpression;
+  for (const a of [false, true]) {
+    const ctx = { A: a, B: true, C: false, D: false };
+    assert.equal(p('A*1', ctx), a);
+    assert.equal(p('A+0', ctx), a);
+    assert.equal(p('A*0', ctx), false);
+    assert.equal(p('A+1', ctx), true);
+    assert.equal(p('A⊕1', ctx), !a);
+    assert.equal(p('A⊙0', ctx), !a);
+    assert.equal(p('A⊼1', ctx), !a);
+    assert.equal(p('A⊽0', ctx), !a);
+    assert.equal(p('A·B', ctx), a);
+  }
+  assert.equal(p('!1', {}), false);
+  assert.equal(p("1'", {}), false);
+  assert.equal(p('!0', {}), true);
+});
+
+test('circuito: normalização não perde o NÃO (!A não vira !*A)', () => {
+  // circuit.js não é carregado no sandbox acima; carrega aqui isolado.
+  const src = readFileSync('js/circuit.js', 'utf8');
+  vm.runInContext(src, sandbox, { filename: 'js/circuit.js' });
+  const n = sandbox.normalizeCircuitExpression;
+  assert.equal(n('!A+B'), '!A+B');
+  assert.equal(n('A*!B'), 'A*!B');
+  assert.equal(n('A·B'), 'A*B');
+  assert.equal(n('AB'), 'A*B');
+  assert.equal(n("A'B"), "!A*B");
+});
+
+test('Karnaugh: expressão cobre os mintermos (exaustivo 2/3 vars, amostrado 4)', () => {
+  const eq = { innerText: '', innerHTML: '' };
+  sandbox.document = { getElementById: () => eq, querySelectorAll: () => [] };
+  const check = (vars, data) => {
+    vm.runInContext(`currentVars=${vars};kmapData=${JSON.stringify(data)};solveKMap()`, sandbox);
+    const expr = vm.runInContext('lastCalculatedEquation', sandbox);
+    for (let i = 0; i < (1 << vars); i++) {
+      if (data[i] === 2) continue;
+      const ctx = {};
+      ['A', 'B', 'C', 'D'].forEach((v, b) => { ctx[v] = !!((i >> (vars - 1 - b)) & 1); });
+      assert.equal(!!sandbox.parseExpression(expr, ctx), data[i] === 1,
+        `vars=${vars} data=${data.slice(0, 1 << vars)} expr=${expr} mintermo=${i}`);
+    }
+  };
+  for (const vars of [2, 3]) {
+    const n = 1 << vars;
+    for (let code = 0; code < Math.pow(3, n); code++) {
+      let x = code; const data = new Array(16).fill(0);
+      for (let i = 0; i < n; i++) { data[i] = x % 3; x = Math.floor(x / 3); }
+      check(vars, data);
+    }
+  }
+  let seed = 42;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let k = 0; k < 400; k++) {
+    const data = new Array(16).fill(0).map(() => Math.floor(rnd() * 3));
+    check(4, data);
+  }
+});
+
+test('pinagem: todos os chips têm 14 pinos únicos, VCC 14 e GND 7', () => {
+  for (const chip of ['7408', '7432', '7404', '7400', '7402', '7486', '74266']) {
+    const map = sandbox.getPinout(chip).map;
+    assert.equal(map.length, 14, chip);
+    assert.equal(new Set(map.map(p => p.pin)).size, 14, chip);
+    assert.equal(map.find(p => p.type === 'VCC').pin, 14, chip);
+    assert.equal(map.find(p => p.type === 'GND').pin, 7, chip);
+  }
+});
+
+test('histórico: data inválida não vira NaN', () => {
+  assert.equal(sandbox.formatHistoryDate('lixo'), '');
+  assert.match(sandbox.formatHistoryDate('2026-12-25T10:05:00'), /25\/12 10:05/);
+});

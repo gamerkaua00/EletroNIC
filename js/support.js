@@ -63,7 +63,7 @@ function sendSupportTicket() {
     const templateParams = {
         ticket_id: generatedTicket,
         user_message: fullMessageWithEmail,
-        app_version: "1.0 (Cordova Release 2026)"
+        app_version: (typeof APP_VERSION !== "undefined" ? APP_VERSION : "1.0.5") + " (KMZ 2026)"
     };
 
     const showFallback = function(error) {
@@ -81,12 +81,16 @@ function sendSupportTicket() {
             'já preenchido (ticket ' + generatedTicket + '), ou tente de novo.';
         errDiv.style.display = 'block';
     };
+    if (typeof emailjs === "undefined" || !emailjs || typeof emailjs.send !== "function") {
+        showFallback(new Error('EmailJS indisponível (offline?)'));
+        return;
+    }
     try { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); } catch (e) { try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch (_) {} }
     let settled = false;
     const timeout = setTimeout(function() {
         if (!settled) { settled = true; showFallback(new Error('timeout')); }
     }, 15000);
-    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+    Promise.resolve().then(function() { return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams); })
         .then(function() {
             if (settled) return; settled = true; clearTimeout(timeout);
             document.getElementById('ticket-display').innerText = generatedTicket;

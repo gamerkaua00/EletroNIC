@@ -48,3 +48,18 @@ test('windows: instalador NSIS atualiza por cima e atalho é opção', () => {
   assert.match(main, /setAppUserModelId\('com\.kmz\.eletronic'\)/);
   assert.match(main, /PORTABLE_EXECUTABLE_FILE/, 'pergunta de atalho só no portátil');
 });
+
+test('versão exibida e suporte acompanham package.json', () => {
+  const idx = readFileSync('index.html', 'utf8');
+  assert.ok(idx.includes(`Versão ${pkg.version}`), 'versão na tela Ajuda');
+  const core = readFileSync('js/core.js', 'utf8');
+  assert.ok(core.includes(`APP_VERSION = "${pkg.version}"`), 'APP_VERSION');
+});
+
+test('sem intent http puro e sem event global solto no histórico', () => {
+  assert.doesNotMatch(config, /allow-intent href="http:\/\//);
+  const history = readFileSync('js/history.js', 'utf8');
+  assert.doesNotMatch(history, /const btn = event/);
+  const support = readFileSync('js/support.js', 'utf8');
+  assert.match(support, /typeof emailjs === "undefined"/, 'fallback imediato sem EmailJS');
+});
