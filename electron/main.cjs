@@ -4,6 +4,10 @@ const { app, BrowserWindow, dialog, shell } = require('electron');
 
 let mainWindow = null;
 
+// Mesmo appId do instalador NSIS: o Windows reconhece a instalação
+// anterior (GUID derivado do appId) e atualiza por cima, sem duplicar.
+if (process.platform === 'win32') app.setAppUserModelId('com.kmz.eletronic');
+
 // Ícone da janela só se o asset existir de verdade (no pacote, o workflow
 // copia www/ — que já traz icon.png — para electron/www/; em dev, o ícone
 // 512px fica em ../assets/). Sem asset, o Electron usa o ícone padrão em
@@ -82,16 +86,19 @@ function createWindow() {
 }
 
 // Sugere (uma vez, sem forçar) criar atalho na área de trabalho e no
-// menu Iniciar. EXE portátil: alvo é o arquivo portátil original, não o
-// executável temporário extraído.
+// menu Iniciar — só na versão portátil. Na instalada, quem decide é a
+// opção marcada no instalador NSIS (área de trabalho) + menu Iniciar,
+// então não perguntamos de novo aqui. Alvo é o arquivo portátil
+// original, não o executável temporário extraído.
 async function maybeSuggestShortcut(win) {
   if (process.platform !== 'win32' || !app.isPackaged) return;
+  if (!process.env.PORTABLE_EXECUTABLE_FILE) return;
   const flagFile = path.join(app.getPath('userData'), 'shortcut-prompt.json');
   const desktopLink = path.join(app.getPath('desktop'), 'EletroNIC.lnk');
   const startLink = path.join(app.getPath('appData'),
     'Microsoft', 'Windows', 'Start Menu', 'Programs', 'EletroNIC.lnk');
   if (fs.existsSync(flagFile) || fs.existsSync(desktopLink) || fs.existsSync(startLink)) return;
-  const target = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+  const target = process.env.PORTABLE_EXECUTABLE_FILE;
   const { response } = await dialog.showMessageBox(win, {
     type: 'question',
     buttons: ['Criar atalho', 'Agora não'],

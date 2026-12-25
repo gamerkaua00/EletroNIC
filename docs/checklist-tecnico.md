@@ -70,3 +70,15 @@
 - Doação Pix: chave aleatória evita expor CPF/telefone/e-mail, mas o nome do recebedor costuma aparecer na confirmação do banco; site aberto também facilita QR falso/cópia da página. Plataforma de apoio conhecida reduz desconfiança e organiza recibos, cobrando taxas e impondo termos.
 - Transparência: dizer para que serve o apoio, não prometer recompensa, manter canal oficial único e avisar para conferir nome/chave antes de doar. Guardar registros para imposto de renda conforme regras vigentes; valores e obrigações devem ser conferidos na época.
 - Nada disso está implementado: sem pagamento, sem chave Pix exposta, sem site/release novo sem autorização separada.
+
+## Atualização 25/12/2026 (instalador Windows)
+- [x] Instalador NSIS assistido (`EletroNIC-windows-x64.exe`): mesmo `appId`
+  `com.kmz.eletronic` sempre — GUID derivado dele faz o instalador reconhecer
+  a instalação anterior e atualizar por cima, sem duplicar e sem apagar
+  dados (`deleteAppDataOnUninstall=false`).
+- [x] Opção "Criar atalho na área de trabalho" na página final do instalador
+  (`electron/build/installer.nsh`); menu Iniciar sempre; pergunta de atalho
+  do app ficou só na versão portátil.
+- [x] Portátil mantido como alternativa (`EletroNIC-windows-portable-x64.exe`).
+- [ ] Testar no Windows real: instalar 1.0.4, depois rodar instalador de
+  versão seguinte por cima e conferir pasta/atalhos/dados; SmartScreen.

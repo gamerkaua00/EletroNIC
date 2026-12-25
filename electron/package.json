@@ -1,13 +1,15 @@
 {
   "name": "eletronic-windows",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
-  "description": "EletroNIC para Windows (Electron)",
+  "description": "EletroNIC para Windows (Electron) — instalador NSIS e portátil",
   "main": "main.cjs",
   "author": "KMZ",
   "license": "UNLICENSED",
   "scripts": {
-    "build:win": "electron-builder --win portable --x64 --publish never"
+    "build:win": "electron-builder --win nsis portable --x64 --publish never",
+    "build:installer": "electron-builder --win nsis --x64 --publish never",
+    "build:portable": "electron-builder --win portable --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -22,16 +24,46 @@
       "package.json",
       "www/**/*"
     ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
     "win": {
       "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
         {
           "target": "portable",
           "arch": [
             "x64"
           ]
         }
+      ]
+    },
+    "nsis": {
+      "artifactName": "EletroNIC-windows-x64.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "selectPerMachineByDefault": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "pt_BR"
       ],
-      "artifactName": "EletroNIC-windows-x64.exe"
+      "language": "1046",
+      "unicode": true,
+      "include": "build/installer.nsh"
+    },
+    "portable": {
+      "artifactName": "EletroNIC-windows-portable-x64.exe"
     }
   }
 }

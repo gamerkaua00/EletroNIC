@@ -11,7 +11,7 @@ test('empacotamento: pacote e versões consistentes', () => {
   assert.ok(config.includes(`version="${pkg.version}"`));
   assert.equal(electronPkg.version, pkg.version);
   const versionCode = Number(config.match(/android-versionCode="(\d+)"/)?.[1]);
-  assert.ok(versionCode >= 10003, 'versionCode base não pode regredir');
+  assert.ok(versionCode >= 10004, 'versionCode base não pode regredir');
 });
 
 test('empacotamento: sem leitura ampla de armazenamento', () => {
@@ -26,4 +26,25 @@ test('empacotamento: plugins de exportação fixados', () => {
   assert.equal(pkg.devDependencies['cordova-plugin-file'], '8.1.3');
   assert.equal(pkg.devDependencies['cordova-plugin-file-opener2'], '4.0.0');
   assert.equal(pkg.devDependencies['cordova-android'], '15.1.0');
+});
+
+test('windows: instalador NSIS atualiza por cima e atalho é opção', () => {
+  const build = electronPkg.build;
+  // appId estável = GUID do instalador estável: reconhece o antigo.
+  assert.equal(build.appId, 'com.kmz.eletronic');
+  const targets = build.win.target.map((t) => t.target);
+  assert.ok(targets.includes('nsis'), 'instalador NSIS presente');
+  assert.ok(targets.includes('portable'), 'portátil mantido como alternativa');
+  assert.equal(build.nsis.oneClick, false, 'instalador assistido (opções visíveis)');
+  assert.equal(build.nsis.allowToChangeInstallationDirectory, true);
+  assert.equal(build.nsis.createStartMenuShortcut, true);
+  assert.equal(build.nsis.deleteAppDataOnUninstall, false, 'atualizar não apaga dados');
+  assert.equal(build.nsis.artifactName, 'EletroNIC-windows-x64.exe');
+  assert.equal(build.portable.artifactName, 'EletroNIC-windows-portable-x64.exe');
+  const installer = readFileSync('electron/build/installer.nsh', 'utf8');
+  assert.match(installer, /Criar atalho na área de trabalho/);
+  assert.match(installer, /customFinishPage/);
+  const main = readFileSync('electron/main.cjs', 'utf8');
+  assert.match(main, /setAppUserModelId\('com\.kmz\.eletronic'\)/);
+  assert.match(main, /PORTABLE_EXECUTABLE_FILE/, 'pergunta de atalho só no portátil');
 });
