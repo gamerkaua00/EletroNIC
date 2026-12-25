@@ -14,7 +14,7 @@
     <preference name="BackgroundColor" value="0xff0a0c10" />
     <preference name="AndroidWindowSplashScreenBackground" value="#0a0c10" />
     <icon src="www/icon.png" />
-    <platform name="android">
+    <platform name="android"><hook type="after_prepare" src="scripts/remove-read-storage.js" />
         <preference name="AndroidWindowSplashScreenAnimatedIcon" value="www/icon.png" />
         <resource-file src="res/values/colors.xml" target="/app/src/main/res/values/colors.xml" />
         <resource-file src="res/android/mipmap-anydpi-v26/ic_launcher.xml" target="/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" />
